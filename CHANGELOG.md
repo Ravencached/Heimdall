@@ -1,0 +1,27 @@
+# Changes
+
+## 1.0.0-rc.2
+
+- Configurable system panel with one to four named/icon buttons.
+- Windows editor for built-in controls, keyboard shortcuts and local application launches.
+- Live assignment reload, ID-only tablet requests, independent host/helper validation and existing control permissions.
+- Literal application arguments, standard desktop privilege and explicit unverified shortcut results.
+- Assignment backup, documentation and authorization/policy/dispatch/layout regressions.
+
+## 1.0.0-rc.1
+
+- Per-user Windows installer and portable package, with bundled .NET and management runtime.
+- Setup panel for LAN address, header/node defaults, collector choice, scoped firewall,
+  pairing permissions, startup, status and allowlisted diagnostic exports.
+- Preserved credentials and state during upgrades, local rollback backups and an uninstaller.
+- Configurable Android HTTPS address, user-CA support, keep-awake while open,
+  immersive dashboard and change-workstation flow. No TLS bypass.
+- Original code-drawn release frame and protocol splash; private media excluded.
+- Provider diagnostics in display settings; removed unused Game Mode/Display slots.
+- Sustained highest-cadence swap-chain selection and reset of frame statistics on changes.
+- Clock retains its timebase through disconnection; initial connection retries and action timeouts.
+- Patched Preact and Vite advisories, repeatable browser tooling, CI checks,
+  source export, payload manifests and downloadable checksums.
+- MIT license, third-party notices, support link, setup/rollback/removal and sensor guides.
+
+This candidate is not yet a stable public release. See docs/v1-acceptance.md.

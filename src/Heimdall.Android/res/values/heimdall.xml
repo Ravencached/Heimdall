@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_failed">Heimdall is unreachable. Tap to retry.</string>
+    <style name="HeimdallTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#020706</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:navigationBarColor">#020706</item>
+        <item name="android:statusBarColor">#020706</item>
+    </style>
+</resources>

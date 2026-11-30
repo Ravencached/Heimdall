@@ -1,0 +1,15 @@
+name: Bug report
+description: Report an installation, telemetry, capture or control problem
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Include steps, expected behavior, version and the provider status shown in Settings.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Environment
+      description: Windows version, GPU model, client browser/WebView/Android version. Review any diagnostic file before attaching. Never include host.json, keys, cookies or pairing codes.
+    validations:
+      required: true

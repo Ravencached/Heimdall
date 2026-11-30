@@ -1,0 +1,50 @@
+name: Validate
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pwsh -NoProfile -File scripts/Test-HeimdallPublicSource.ps1 -SourceDirectory .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/Heimdall.Web/package-lock.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm.cmd --prefix src/Heimdall.Web ci
+      - run: npm.cmd --prefix src/Heimdall.Web audit --audit-level=low
+      - run: npm.cmd --prefix src/Heimdall.Web run build
+        env:
+          VITE_RELEASE_THEME: 'true'
+      - run: dotnet build src/Heimdall.Host -c Release
+      - run: dotnet build src/Heimdall.Session -c Release
+      - run: dotnet build src/Heimdall.Collector -c Release
+      - run: dotnet run --project tests/Heimdall.FrameChecks
+      - run: dotnet run --project tests/Heimdall.ButtonChecks
+      - run: pwsh -NoProfile -File tests/Test-ScriptSyntax.ps1
+      - name: Browser regressions
+        shell: pwsh
+        run: |
+          dotnet publish src/Heimdall.Host -c Release -o runtime/ci-host
+          New-Item -ItemType Directory runtime/ci-host/wwwroot -Force | Out-Null
+          Copy-Item src/Heimdall.Web/dist/* runtime/ci-host/wwwroot -Recurse -Force
+          $directory=(Resolve-Path runtime/ci-host).Path
+          $web=Start-Process "$directory/Heimdall.Host.exe" -WorkingDirectory $directory -ArgumentList '--Hud:Origin=http://127.0.0.1:5177','--Hud:LoopbackPreview=true','--Telemetry:Mode=WindowsOnly','--Desktop:AutoRecover=false' -WindowStyle Hidden -PassThru
+          try {
+            Start-Sleep -Seconds 3
+            node tests/preferences.mjs
+            if ($LASTEXITCODE) { throw 'Preferences failed' }
+            node tests/clock.mjs
+            if ($LASTEXITCODE) { throw 'Clock failed' }
+            node tests/visual.mjs
+            if ($LASTEXITCODE) { throw 'Layout failed' }
+            node tests/buttons.mjs
+            if ($LASTEXITCODE) { throw 'Buttons failed' }
+            node tests/release-splash.mjs
+            if ($LASTEXITCODE) { throw 'Splash failed' }
+          } finally { $web | Stop-Process }

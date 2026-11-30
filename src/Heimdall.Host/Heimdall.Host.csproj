@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/DesktopContract.cs" Link="DesktopContract.cs" />
+    <Compile Include="../Shared/SystemButtons.cs" Link="SystemButtons.cs" />
+  </ItemGroup>
+</Project>

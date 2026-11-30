@@ -1,0 +1,8 @@
+{
+  "exportedFromRevision": "75cae6f",
+  "notes": "Clean source snapshot. No development Git history is included. Existing RC2 binaries are unchanged; the public source sets the release theme by default and adds public packaging, docs and signing helpers.",
+  "theme": "code-drawn",
+  "schemaVersion": 1,
+  "applicationBaseRevision": "b4255c138fbd74c0c2c28351728f878acd9cfe68",
+  "version": "1.0.0-rc.2"
+}

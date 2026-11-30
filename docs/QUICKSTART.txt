@@ -1,0 +1,73 @@
+HEIMDALL — WINDOWS / TABLET CONSOLE
+
+REQUIREMENTS
+Windows 11 x64, an interactive desktop login, and a Private home LAN.
+Android 9+ with an updated WebView, or a Chromium-based browser (80+).
+The Windows installer bundles .NET and PowerShell; Node and the SDK are not required.
+This release candidate is unsigned. Confirm its checksum from the release page.
+
+FIRST RUN
+1. Install for the desktop account you actually use. Do not run setup as another user.
+2. Open Heimdall Setup from Start. Pick the LAN IPv4 address, preferably reserved
+   in your router. Configure the header and node label.
+3. Select Standalone for one Heimdall hardware collector. If you already run
+   YggWidgets, choose External and its heimdall-sensors.json feed. WindowsOnly
+   needs no hardware collector and still provides CPU load, RAM and volumes.
+4. Click Configure, then Firewall. Firewall changes require UAC and only allow
+   the selected executable/address/port on the Private profile and local subnet.
+5. Click Start, then Tablet guide. Transfer only Heimdall-Tablet-CA.cer using a
+   trusted local channel. Install it as a CA on the tablet and compare its SHA-256.
+   Never transfer host.json or server.pfx. Those contain the workstation key.
+6. Install the APK or open the displayed HTTPS address in a browser. The Android
+   app asks for that address. Enter the pairing code generated on Windows.
+   Read-only pairing intentionally disables Windows controls.
+7. Test readings and controls, then enable startup. Test reboot/login/logout.
+
+TABLET
+The APK stays awake while open and uses landscape immersive mode. It does not
+alter the tablet's global sleep/security settings. Long-press an empty dashboard
+area, or the connection-error screen, to change workstations. Changing the address
+clears that app's previous web sessions and display preferences, then requires
+pairing again. TLS errors are never bypassed. A user-installed CA is supported.
+If credential storage requires an unknown PIN, stop and repair the Android setup;
+Heimdall does not require rooting, TWRP or disabling certificate validation.
+
+Settings changes the header, node, timezone, clock delay and splash preference.
+Windows Start > Heimdall System Buttons assigns up to four system controls.
+Choose labels, icons, built-in actions, shortcuts or local .exe launches. Changes
+appear on paired displays automatically. See docs/buttons.md for details.
+The release splash is an original code-drawn animation, not the private video.
+The clock/animation reduce static content but cannot guarantee protection from burn-in.
+
+FPS AND SENSORS
+PresentMon is pinned to 2.5.1. ETW capture may require Performance Log Users
+membership and a fresh Windows login. See docs/release.md. Heimdall never elevates
+the web host or desktop helper. Protected games/anti-cheat may block capture.
+GPU/temperature/power sensors vary by hardware and privilege. Missing readings
+are explicitly unsupported/unavailable. Windows-only readings remain useful.
+Media buttons require an application that publishes a Windows media session.
+HDR changes all supported active displays using Windows' reported capabilities.
+
+UPGRADE / ROLLBACK
+Exit Setup before updating. Run the newer installer under the same user.
+It stops only the installed release processes/tasks and backs up configuration
+and credentials under %LOCALAPPDATA%\Heimdall\backups. It preserves pairing,
+the server key and configuration. Start and validate, then re-enable startup.
+Rollback by uninstalling the newer binaries and reinstalling the previous signed
+or checksum-verified release. Existing schema-1 state is compatible. See release.md
+before changing addresses or restoring backups. Do not run multiple versions.
+
+REMOVAL
+Windows Settings > Apps > Heimdall > Uninstall removes application files and its
+three v1 startup tasks. Configuration, CA and device sessions remain for reinstall.
+To retire the deployment fully: stop it, remove the firewall rule using the setup
+script with -Release -Remove in elevated PowerShell, remove the CA from each tablet, and
+delete %LOCALAPPDATA%\Heimdall after backing up anything needed. This revokes
+all stored pairings. Never delete YggWidgets files or its startup task.
+
+HELP / SUPPORT
+Settings > Check providers explains unavailable metrics. Windows Setup can export
+an allowlisted diagnostics JSON: review hardware names before sharing it.
+It excludes keys, pairing codes, cookies and full configuration/log files.
+Issues: https://github.com/Ravencached/Heimdall/issues
+Optional donations: https://ko-fi.com/ravencache

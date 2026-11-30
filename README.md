@@ -1,0 +1,100 @@
+# Heimdall
+
+A Windows telemetry and control dashboard for the tablet beside your main screen.
+See hardware readings and game performance, control media and HDR, and give the
+shortcuts you actually use their own buttons.
+
+**Public beta — 1.0.0-rc.2.** Tested on the development PC and Fire HD 8, with
+Windows CI and automated checks. Startup, recovery and current FPS are confirmed
+on that setup. Installation on a separate clean PC is still unverified.
+
+![Heimdall Overview](docs/screenshots/overview.png)
+
+## Download
+
+| Download | Use |
+| --- | --- |
+| [Windows installer, self-signed as Ravencache](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-Setup-win-x64-self-signed.exe) | Recommended setup path; Windows trust warnings are still expected |
+| [Original unsigned installer](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-Setup-win-x64.exe) | Same installer payload without the outer self-signature |
+| [Portable Windows ZIP](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-portable-win-x64.zip) | Extract, then run `tools/pwsh/pwsh.exe -NoProfile -File scripts/Heimdall-Setup.ps1` |
+| [Android APK](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-Android.apk) | Landscape immersive client, Android 9+; sideloaded, not a Play Store release |
+
+[All downloads and checksums](https://github.com/Ravencached/Heimdall/releases/tag/v1.0.0-rc.2)
+· [Release notes](docs/release-notes-v1.md) · [Screenshots](docs/screenshots/README.md)
+
+The optional Ravencache signature identifies a signing key, not an independently
+verified publisher. Windows may still warn or block the download. Only that outer
+installer is Authenticode-signed. Other downloads are covered by a separately
+signed SHA-256 manifest. No signing trust is installed automatically.
+[Signature scope and verification](docs/signing.md).
+
+## What it does
+
+- CPU/GPU/RAM readings, temperatures, storage capacity and supported throughput.
+- Current/rolling FPS, 1% and 0.1% lows, and an expandable frame-time chart.
+- Windows media playback, volume, mute and observed HDR state.
+- Up to four system buttons: your labels/icons, built-in actions, shortcuts or app launches.
+- Custom header/node names, timezone, Clock Mode, idle delay and an animated protocol splash.
+- Local HTTPS with pairing, read-only/control permissions and revocable sessions.
+
+The release frame and splash are original CSS/SVG. There are no dead navigation
+tabs or unassigned control placeholders. Screenshots use recorded readings from
+the development PC and disclose presentation examples.
+
+## Requirements and first run
+
+Use **Windows 11 x64**, one interactive desktop account, and a Private local LAN.
+The tablet needs Android 9+ with an updated WebView, or a Chromium-based browser
+(80+). The Windows download bundles .NET and its management PowerShell runtime;
+Node and the SDK are not required to use it.
+
+1. Install under the Windows account you normally use. Open **Heimdall Setup**.
+2. Choose a reserved LAN IPv4 address, header/node defaults and a collector mode.
+3. Configure the scoped firewall rule, start Heimdall and follow the tablet CA guide.
+4. Open the workstation HTTPS address on the tablet and enter a locally generated pairing code.
+5. Use **Heimdall System Buttons** on Windows for button assignments. Use HUD **Settings** for display preferences. Enable startup after checking your installation.
+
+[Full setup, upgrade, rollback and removal guide](docs/QUICKSTART.txt)
+
+The local HTTPS CA and the self-signed code certificate are separate. Never copy
+`server.pfx` or `host.json` to another device. Heimdall does not require rooting a
+tablet, changing its global sleep/security settings or bypassing certificate errors.
+
+## Limits and troubleshooting
+
+Hardware readings depend on sensors and privilege; missing metrics are explicit.
+Windows-only mode works without a hardware collector. An existing compatible feed
+can be reused to keep one poller. Some ETW capture setups require Performance Log
+Users membership and a fresh login; the web host/helper remain standard privilege.
+
+Media playback buttons need an app that publishes a Windows media session.
+Custom shortcuts target the foreground Windows app; dispatch does not prove the
+app handled the shortcut. The host is available while its Windows user is logged
+in. Protected games, unsupported sensors and other GPU/tablet combinations need
+individual validation.
+
+[Troubleshooting](docs/troubleshooting.md) · [Sensor mapping](docs/sensors.md)
+· [Button configuration](docs/buttons.md) · [Acceptance record](docs/v1-acceptance.md)
+
+## Build and contribute
+
+Clone this repository on Windows x64 with PowerShell 7.5+, .NET 10 SDK and
+Node 20.19+ (Node 22 recommended), then run:
+
+```powershell
+pwsh -File scripts/Build-HeimdallRelease.ps1
+```
+
+Build tools are downloaded from official sources and checked against pinned
+hashes. Source ZIP builds include a snapshot identity when Git history is absent.
+See [release engineering](docs/release.md) and [contributing](CONTRIBUTING.md).
+
+## Support
+
+Report problems in [Issues](https://github.com/Ravencached/Heimdall/issues), including
+your version, Windows/GPU/client details and provider status. Review diagnostics
+before sharing. Follow [SECURITY.md](SECURITY.md) for security reports.
+
+Original Heimdall code is [MIT licensed](LICENSE). Dependencies retain their own
+[licenses and notices](THIRD-PARTY-NOTICES.md). Optional support is at
+[Ko-fi / Ravencache](https://ko-fi.com/ravencache). No payment unlocks or subscriptions.

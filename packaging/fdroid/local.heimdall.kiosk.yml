@@ -24,13 +24,12 @@ Description: |-
 RepoType: git
 Repo: https://github.com/Ravencached/Heimdall.git
 
-# Preparation only: replace commit with the reviewed public source revision
-# containing scripts/build_android_unsigned.py before submitting to fdroiddata.
+# Preparation only: disabled until F-Droid buildserver validation and review.
 Builds:
   - versionName: 1.0.0-rc.6
     versionCode: 7
-    disable: Awaiting pinned public build commit and F-Droid buildserver validation
-    commit: main
+    disable: Awaiting F-Droid buildserver validation and maintainer review
+    commit: b6511c29c4780dde1e94badaee669a1feebb4865
     srclibs:
       - HeimdallZXing@f0f1a94439db0300ff0c4618f4e0a41aa630aeac
     output: runtime/android/Heimdall-unsigned.apk

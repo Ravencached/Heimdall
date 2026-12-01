@@ -17,7 +17,6 @@ foreach($file in $files){
     if($relative -match '(^|/)(runtime|publish|backups|node_modules|bin|obj|dist|\.codex|\.agents|\.aws)/|\.(pfx|p12|jks|keystore|key|pem|mp4|jpg)$|(^|/)(host|devices|pairing|buttons)\.json$' -or
         ($relative -match '(^|/)public/' -and -not $generatedFrame) -or
         ($relative -match '\.png$' -and -not $storeArtwork -and -not $generatedFrame -and $relative -notmatch '^docs/screenshots/[a-z0-9-]+\.png$')){$problems+="Forbidden file: $relative";continue}
-    $storeArtwork=$relative -match '^fastlane/metadata/android/en-US/images/(icon|featureGraphic|phoneScreenshots/[12])\.png$'
     if($relative -match '\.png$'){continue}
     $text=[IO.File]::ReadAllText((Join-Path $root $file))
     # Check only concrete deployment identifiers; ordinary environment variables and examples are allowed.

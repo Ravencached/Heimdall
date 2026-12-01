@@ -103,3 +103,13 @@ jobs:
           cmp runtime/android/Heimdall-unsigned.apk runtime/android/repeat.apk
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 runtime/android/Heimdall-unsigned.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging runtime/android/Heimdall-unsigned.apk
+      - name: Validate draft F-Droid metadata
+        shell: bash
+        run: |
+          python3 -m venv runtime/fdroid-venv
+          runtime/fdroid-venv/bin/pip install fdroidserver==2.4.6
+          mkdir -p runtime/fdroid-check/metadata runtime/fdroid-check/srclibs
+          cp packaging/fdroid/local.heimdall.kiosk.yml runtime/fdroid-check/metadata/
+          cp packaging/fdroid/srclibs/HeimdallZXing.yml runtime/fdroid-check/srclibs/
+          cd runtime/fdroid-check
+          ../fdroid-venv/bin/fdroid lint local.heimdall.kiosk

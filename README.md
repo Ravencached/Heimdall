@@ -21,6 +21,8 @@ on that setup. Installation on a separate clean PC is still unverified.
 | [Portable Windows ZIP](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.5/Heimdall-1.0.0-rc.5-portable-win-x64.zip) | Extract, then run `tools/pwsh/pwsh.exe -NoProfile -File scripts/Heimdall-Setup.ps1` |
 | [Android APK](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.5/Heimdall-1.0.0-rc.5-Android.apk) | Landscape immersive client, Android 9+; sideloaded, not a Play Store release |
 
+**Android-only RC6 candidate:** [source-built APK and verification](https://github.com/Ravencached/Heimdall/releases/tag/android-v1.0.0-rc.6). Prepared for F-Droid reproducible-build review; not listed in F-Droid or Google Play. Windows RC5 remains current.
+
 [All downloads and checksums](https://github.com/Ravencached/Heimdall/releases/tag/v1.0.0-rc.5)
 · [Release notes](docs/release-notes-rc5.md) · [Screenshots](docs/screenshots/README.md)
 

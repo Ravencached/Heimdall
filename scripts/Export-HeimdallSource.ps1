@@ -15,7 +15,7 @@ foreach ($folder in 'src','packaging','tests','.github','fastlane') {
 }
 $files += Get-ChildItem -LiteralPath "$root/src/Heimdall.Web/public/frames" -File | ForEach-Object { [IO.Path]::GetRelativePath($root,$_.FullName) }
 $files += $scripts | ForEach-Object { "scripts/$_" }
-$files += 'scripts/Test-HeimdallSignature.ps1','docs/privacy.md','docs/google-play.md','docs/android-validation.md','docs/f-droid.md'
+$files += 'scripts/Test-HeimdallSignature.ps1','docs/privacy.md','docs/google-play.md','docs/android-validation.md','docs/f-droid.md','docs/f-droid-submission.md'
 $files += 'scripts/Test-HeimdallPublicSource.ps1'
 foreach($extra in 'SOURCE_SNAPSHOT.json','CONTRIBUTING.md'){
     if(Test-Path -LiteralPath (Join-Path $root $extra)){$files+=$extra}

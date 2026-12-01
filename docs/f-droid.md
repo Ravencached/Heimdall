@@ -1,6 +1,6 @@
 # F-Droid distribution preparation
 
-Status: source-build and submission materials prepared; not submitted, accepted or listed in the official F-Droid repository.
+Status: source scanner and metadata-driven F-Droid build passed in Linux CI. An Android-only developer-signed beta reference is published; official F-Droid inclusion has not been requested or approved.
 
 Heimdall's Android client is MIT licensed and its QR decoder is Apache-2.0. There are no Google Play Services, advertisements, analytics SDKs or paid feature unlocks. The client uses native QR scanning, document import/export and immersive display handling around a user-configured HTTPS dashboard. The Windows companion source is public and free software; Windows itself is proprietary. Disclose the Windows requirement prominently and let F-Droid's maintainers assess suitability and any anti-feature labels. Do not assume acceptance from a successful APK build.
 
@@ -30,12 +30,25 @@ The pinned revision is the commit underlying upstream ZXing 3.5.3. Output: `runt
 
 F-Droid normally builds and signs packages with its own key. An APK with a different signing identity cannot update an existing GitHub/Play install of the same package; switching channels may require reinstalling and pairing again. Do not publish conflicting same-package builds while claiming seamless channel switching.
 
-Retaining the developer signature in the main repository requires F-Droid's verified reproducible-build workflow. No `Binaries` or signing-key assertion is set in the draft recipe: cross-toolchain reproducibility/signature copying has not been established. Never provide F-Droid with the private signing key.
+The draft now uses F-Droid's developer-signature reproducible-build route: `Binaries` points to the Android-only beta reference and `AllowedAPKSigningKeys` pins the existing Android certificate SHA-256 fingerprint. The reference is built through the source-only Linux recipe and signed locally with the existing key; local signature-copy reconstruction verifies byte-for-byte. Independent published-binary verification passed in the manual integration workflow, including the expected signer fingerprint. Never provide F-Droid with the private signing key.
 
 A separately hosted F-Droid-compatible repository is another route: it can distribute the existing developer-signed APK and retain GitHub signing continuity. It requires its own signed repository index, stable HTTPS hosting, update process and client repository URL/fingerprint. These are separate from official F-Droid acceptance; ordinary GitHub APK assets are not an F-Droid repository. No custom repository has been published by this preparation.
 
 ## Before calling this deployed
 
-Complete the F-Droid lint/scanner/buildserver check, pin/tag the reviewed public release, settle the signing route, then submit the recipe for maintainer review or publish a correctly signed custom repository. Verify installation and updates with an actual F-Droid client. The Play developer fee, Google identity verification and Play's closed-testing gate do not govern F-Droid; its own review and signing requirements still apply.
+The local Linux F-Droid lint/scanner/recipe build and published-binary/signature checks passed, and the reviewed source is pinned/tagged. Official F-Droid buildserver validation and maintainer review remain before the recipe is enabled in their repository. Verify installation and updates with an actual F-Droid client. The Play developer fee, Google identity verification and Play's closed-testing gate do not govern F-Droid; its own review and signing requirements still apply.
 
 References: [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/), [submission guide](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/), [build metadata](https://f-droid.org/docs/Build_Metadata_Reference/), [reproducible builds](https://f-droid.org/docs/Reproducible_Builds/), [developer FAQ](https://f-droid.org/docs/FAQ_-_App_Developers/).
+
+## Android reference and verification
+
+- Source: public commit `b6511c29c4780dde1e94badaee669a1feebb4865`, tagged `android-v1.0.0-rc.6`.
+- [Android-only beta reference](https://github.com/Ravencached/Heimdall/releases/tag/android-v1.0.0-rc.6): APK, checksums and build provenance. Windows RC5 remains the current Windows release.
+- Unsigned Linux APK SHA-256: `2d8900b5092637e6bff204de2e4938aa1038730d9f70bd0e2080c5d4dcee4ce2`.
+- Android signing certificate SHA-256: `d4e8fff87dd6cfc09fb23f053d28b01e31168f285879e0407fe72d3a7c5f9b94`.
+- `scripts/Sign-HeimdallAndroidSource.ps1` requires the reviewed unsigned hash and existing local key, preserves alignment, disables legacy v1 signing (minimum API 28), and verifies the result. Build tools 35+ otherwise rewrite padding, which breaks signature copying with this toolchain.
+- `F-Droid integration` is a separate manual workflow. It removes `disable` only in its isolated recipe copy, runs `fdroid scanner --exit-code` and `fdroid build`, and never bypasses scanner failures with `--force`.
+- [First successful source-scanner/recipe build](https://github.com/Ravencached/Heimdall/actions/runs/46737751041).
+- [Published-binary reproduction and allowed-signer verification passed](https://github.com/Ravencached/Heimdall/actions/runs/46739416124). Regular Validate checks remain separate.
+
+The Windows-built APK and Linux source-built APK are separate build pipelines. Matching signatures alone do not make their contents identical. The F-Droid reference uses the Linux source build; arbitrary Windows/JDK toolchain reproducibility is not claimed.

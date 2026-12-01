@@ -114,4 +114,5 @@ jobs:
           cd runtime/fdroid-check
           mkdir -p config
           curl --fail --location 'https://gitlab.com/fdroid/fdroiddata/-/raw/0a3190ad6face2de785d752b067b98443c8f122e/config/categories.yml' -o config/categories.yml
+          ../fdroid-venv/bin/python -c "from ruamel.yaml import YAML; y=YAML(); categories=y.load(open('config/categories.yml')); y.dump({'categories':list(categories)},open('config.yml','w'))"
           ../fdroid-venv/bin/fdroid lint local.heimdall.kiosk

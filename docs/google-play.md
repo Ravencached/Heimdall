@@ -43,7 +43,7 @@ The setup screen offers **Setup, privacy & support**, manual address entry and *
 
 ## Privacy / Data safety worksheet
 
-Publish `docs/privacy.md` at a stable public HTML URL before filling the Play privacy-policy field. The policy names Heimdall and Ravencache and provides the support address. Verify the public URL works without login.
+The public privacy policy is available at https://github.com/Ravencached/Heimdall/blob/main/docs/privacy.md (verified HTTP 200 without login). It names Heimdall and Ravencache and provides the support address. Verify Play Console accepts this URL; a branded static HTML policy page can replace it if needed.
 
 Inventory for the account owner's final questionnaire:
 

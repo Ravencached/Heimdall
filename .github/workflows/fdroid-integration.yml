@@ -44,5 +44,6 @@ jobs:
         run: |
           cd runtime/fdroid-check
           ../fdroid-venv/bin/python -c "from ruamel.yaml import YAML; p='metadata/local.heimdall.kiosk.yml'; y=YAML(); d=y.load(open(p)); d['Builds'][0].pop('disable'); y.dump(d,open(p,'w'))"
+          ../fdroid-venv/bin/fdroid scanner --exit-code local.heimdall.kiosk:7
           ../fdroid-venv/bin/fdroid build --verbose local.heimdall.kiosk:7
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 unsigned/local.heimdall.kiosk_7.apk

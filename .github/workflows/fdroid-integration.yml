@@ -5,6 +5,7 @@ permissions:
 jobs:
   fdroid-source:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -47,3 +48,9 @@ jobs:
           ../fdroid-venv/bin/fdroid scanner --exit-code local.heimdall.kiosk:7
           ../fdroid-venv/bin/fdroid build --verbose local.heimdall.kiosk:7
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 unsigned/local.heimdall.kiosk_7.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fdroid-review-unsigned-7
+          path: runtime/fdroid-check/unsigned/local.heimdall.kiosk_7.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -22,6 +22,7 @@ try {
   await page.getByLabel(/Startup and hourly (video|animation)/).uncheck();
   const support = page.getByRole('link', { name: 'Support Heimdall on Ko-fi' });
   assert.equal(await support.getAttribute('href'), 'https://ko-fi.com/ravencache');
+  assert.equal(await page.getByRole('link', { name: 'Bugs and feature requests: Dev@ravencache.dev' }).getAttribute('href'), 'mailto:Dev@ravencache.dev');
   await page.getByRole('button', { name: 'Save settings' }).click();
   assert.equal(await page.locator('h1').textContent(), 'RAVEN // WATCH');
   await page.waitForFunction(() => document.title === 'RAVEN // WATCH');

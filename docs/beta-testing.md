@@ -9,6 +9,8 @@ them the release page and Quick start without live coaching initially. Ask befor
 collecting screenshots, device details or diagnostics. Do not request keys,
 pairing codes, cookies, host.json or server.pfx.
 
+Send bug reports, feature requests and beta feedback to **[Dev@ravencache.dev](mailto:Dev@ravencache.dev)**. Include the Heimdall version, PC/GPU and tablet/WebView versions, steps, and expected/observed behavior. Review diagnostics before attaching them.
+
 Record:
 
 | Measure | What to capture |

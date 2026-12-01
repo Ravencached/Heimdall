@@ -139,6 +139,7 @@ export function Settings({ preferences, host, health, reconnect, save, close }: 
       }}>Check providers</button>
       {diagnostics && <pre class="provider-report" role="status">{diagnostics}</pre>}
       <a class="support-link" href="https://ko-fi.com/ravencache" rel="noreferrer">Support Heimdall on Ko-fi ↗</a>
+      <a class="support-link" href="mailto:Dev@ravencache.dev">Bugs and feature requests: Dev@ravencache.dev</a>
     </section>
     {preview && <div class="appearance-preview-toolbar" role="group" aria-label="Appearance preview">
       <span id="appearance-preview-title">Appearance preview</span>

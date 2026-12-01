@@ -106,7 +106,7 @@ Add-Button 'Check published version' {
 }
 Add-Button 'Downloads' { Start-Process 'https://github.com/Ravencached/Heimdall/releases'; 'Release notes and downloads opened.' }
 Add-Button 'Troubleshooting' { Start-Process notepad.exe -ArgumentList ('"'+(Join-Path (Get-HeimdallRoot) 'docs/troubleshooting.md')+'"') }
-Add-Button 'Report a problem' { Start-Process 'https://github.com/Ravencached/Heimdall/issues'; 'Include version, hardware, client and provider status. Review diagnostics before sharing.' }
+Add-Button 'Bugs / feature requests' { try { Start-Process 'mailto:Dev@ravencache.dev' } catch { }; 'Email Dev@ravencache.dev. Include version, hardware, client and provider status. Review diagnostics before sharing. A configured mail app is needed to compose directly.' }
 Add-Button 'Optional support' { Start-Process 'https://ko-fi.com/ravencache'; 'Support is optional; all features remain available.' }
 $layout=$pages.Home
 Add-Label 'HEIMDALL — your PC command console'

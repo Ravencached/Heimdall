@@ -1,5 +1,7 @@
 # Contributing
 
+Bug reports and feature requests: **[Dev@ravencache.dev](mailto:Dev@ravencache.dev)**.
+
 This is an early public beta. Reproducible install reports on another Windows 11
 machine are especially useful. Include hardware/client versions, provider status,
 expected behavior and steps. Do not attach credentials or runtime directories.

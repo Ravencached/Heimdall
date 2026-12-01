@@ -69,7 +69,7 @@ HELP / SUPPORT
 Settings > Check providers explains unavailable metrics. Windows Setup can export
 an allowlisted diagnostics JSON: review hardware names before sharing it.
 It excludes keys, pairing codes, cookies and full configuration/log files.
-Issues: https://github.com/Ravencached/Heimdall/issues
+Bugs and feature requests: Dev@ravencache.dev
 Optional donations: https://ko-fi.com/ravencache
 
 QR LINKING (certificate trust still required)

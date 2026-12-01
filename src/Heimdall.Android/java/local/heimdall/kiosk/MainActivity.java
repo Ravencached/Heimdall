@@ -160,6 +160,11 @@ public final class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri requested = request.getUrl();
+                if (request.isForMainFrame() && request.hasGesture() && "mailto:Dev@ravencache.dev".equals(requested.toString())) {
+                    try { startActivity(new Intent(Intent.ACTION_SENDTO, requested)); }
+                    catch (ActivityNotFoundException error) { Toast.makeText(MainActivity.this, "Email Dev@ravencache.dev for bugs and feature requests", Toast.LENGTH_LONG).show(); }
+                    return true;
+                }
                 if (request.isForMainFrame() && request.hasGesture()
                     && "https://ko-fi.com/ravencache".equals(requested.toString())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, requested)); }

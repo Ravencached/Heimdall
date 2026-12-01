@@ -79,7 +79,7 @@ codes, cookies, private keys or host.json.
 
 [Screenshots](https://github.com/Ravencached/Heimdall/tree/main/docs/screenshots)
 · [Setup guide](https://github.com/Ravencached/Heimdall/blob/main/docs/QUICKSTART.txt)
-· [Report an issue](https://github.com/Ravencached/Heimdall/issues)
+· [Bugs and feature requests](mailto:Dev@ravencache.dev)
 
 Heimdall's original code is MIT licensed. If it's useful to you, optional support
 is at [Ko-fi / Ravencache](https://ko-fi.com/ravencache). No payment is required to

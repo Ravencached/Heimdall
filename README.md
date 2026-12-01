@@ -97,7 +97,7 @@ See [release engineering](docs/release.md) and [contributing](CONTRIBUTING.md).
 
 ## Support
 
-Report problems in [Issues](https://github.com/Ravencached/Heimdall/issues), including
+Email bugs and feature requests to **[Dev@ravencache.dev](mailto:Dev@ravencache.dev)**, including
 your version, Windows/GPU/client details and provider status. Review diagnostics
 before sharing. Follow [SECURITY.md](SECURITY.md) for security reports.
 

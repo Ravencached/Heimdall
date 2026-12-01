@@ -23,12 +23,15 @@ Description: |-
   Support and feature requests: Dev@ravencache.dev.
 RepoType: git
 Repo: https://github.com/Ravencached/Heimdall.git
+Binaries: https://github.com/Ravencached/Heimdall/releases/download/android-v%v/Heimdall-%v-Android.apk
+AllowedAPKSigningKeys:
+  - d4e8fff87dd6cfc09fb23f053d28b01e31168f285879e0407fe72d3a7c5f9b94
 
 # Preparation only: disabled until F-Droid buildserver validation and review.
 Builds:
   - versionName: 1.0.0-rc.6
     versionCode: 7
-    disable: Awaiting F-Droid buildserver validation and maintainer review
+    disable: Awaiting official F-Droid buildserver validation and maintainer review
     commit: b6511c29c4780dde1e94badaee669a1feebb4865
     srclibs:
       - HeimdallZXing@f0f1a94439db0300ff0c4618f4e0a41aa630aeac

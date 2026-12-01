@@ -76,7 +76,7 @@ try {
             '-validity','3650','-dname','CN=Heimdall Local Android Launcher')
     }
     $apk = Join-Path $runtime $(if ($TestVariant) {'Heimdall-test.apk'} else {'Heimdall.apk'})
-    Invoke-Tool (Join-Path $BuildTools 'apksigner.bat') @('sign','--ks',$keystore,'--ks-key-alias','heimdall',
+    Invoke-Tool (Join-Path $BuildTools 'apksigner.bat') @('sign','--alignment-preserved','true','--v1-signing-enabled','false','--ks',$keystore,'--ks-key-alias','heimdall',
         '--ks-pass','env:HEIMDALL_APK_KEY_PASSWORD','--out',$apk,$aligned)
     Invoke-Tool (Join-Path $BuildTools 'apksigner.bat') @('verify','--verbose',$apk)
     Get-Item -LiteralPath $apk | Select-Object FullName,Length

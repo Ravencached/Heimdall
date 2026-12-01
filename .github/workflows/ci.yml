@@ -62,3 +62,20 @@ jobs:
             node tests/release-splash.mjs
             if ($LASTEXITCODE) { throw 'Splash failed' }
           } finally { $web | Stop-Process }
+
+  android-bundle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: pwsh -NoProfile -File scripts/Initialize-HeimdallAndroidStoreTools.ps1
+      - name: Build and validate signed Android bundle
+        shell: pwsh
+        run: |
+          ./scripts/Build-HeimdallAndroid.ps1 -Bundle -JavaHome $env:JAVA_HOME
+          if ($LASTEXITCODE) { throw 'Android build failed' }
+          ./tests/Test-AndroidBundle.ps1 -JavaHome $env:JAVA_HOME
+          if ($LASTEXITCODE) { throw 'Bundle verification failed' }

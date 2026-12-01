@@ -33,7 +33,15 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
         status.setTextColor(0xffffffff); status.setTextSize(18); status.setBackgroundColor(0xcc071512);status.setPadding(18,18,18,18);
         layout.addView(status,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
         Button cancel=new Button(this);cancel.setText("Cancel scan");cancel.setOnClickListener(v -> finish());
-        layout.addView(cancel,new FrameLayout.LayoutParams(-1,72,Gravity.BOTTOM));setContentView(layout);
+        layout.addView(cancel,new FrameLayout.LayoutParams(-1,(int)(56*getResources().getDisplayMetrics().density),Gravity.BOTTOM));setContentView(layout);
+        if(android.os.Build.VERSION.SDK_INT>=30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            layout.setOnApplyWindowInsetsListener((view,insets)->{
+                android.graphics.Insets safe=insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                view.setPadding(safe.left,safe.top,safe.right,safe.bottom);return insets;
+            });
+            layout.requestApplyInsets();
+        }
         if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.CAMERA},1211);
     }

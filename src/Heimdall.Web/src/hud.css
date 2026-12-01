@@ -370,7 +370,7 @@ progress::-moz-progress-bar { background: #a2d8ba; }
   background: #06100f;
   color: var(--mint);
 }
-@media (min-width: 701px) and (max-height: 850px) {
+@media (min-width: 701px) and (min-height: 600px) and (max-height: 850px) {
   .expanded { gap: 7px; }
   .expanded .primary { min-height: 121px; }
   .expanded .temp-panel, .expanded .disk-panel, .expanded .fps { min-height: 113px; }
@@ -409,7 +409,7 @@ progress::-moz-progress-bar { background: #a2d8ba; }
 }
 
 /* Landscape tablets report fewer CSS pixels than their physical resolution. */
-@media (min-width: 701px) and (max-height: 850px) {
+@media (min-width: 701px) and (min-height: 600px) and (max-height: 850px) {
   :root { font-size: 16px; }
   .hud {
     --frame-x: clamp(20px, 3.6vw, 48px);
@@ -452,4 +452,13 @@ progress::-moz-progress-bar { background: #a2d8ba; }
   .expanded .disk-panel { font-size: 12px; }
   .expanded .volume small { font-size: 10px; }
   .expanded .graph:not(.frame-graph) svg { height: 14px; }
+}
+
+/* A phone in landscape scrolls naturally instead of squeezing the tablet grid. */
+@media (max-height: 599px) and (min-width: 701px) {
+  .hud, .hud.expanded { height: auto; min-height: 100vh; zoom: 1; }
+  .primary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .control-grid { grid-template-columns: 1fr; }
+  .hud-header { flex-wrap: wrap; }
+  .node { flex-wrap: wrap; }
 }

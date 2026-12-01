@@ -4,7 +4,7 @@ const browser=await chromium.launch({executablePath:process.env.HEIMDALL_EDGE||'
 const buttons=Array.from({length:12},(_,i)=>({id:'macro-'+i,label:'MACRO '+(i+1),kind:'macro',icon:'keyboard',builtin:null,quick:i<4,color:i===0?'#c6a3ff':null}));
 const profiles=[{id:'gaming',name:'Gaming',buttons},{id:'work',name:'Work',buttons:[{id:'clock',label:'CLOCK MODE',icon:'clock',kind:'builtin',builtin:'clock',quick:true}]}];
 try{
- for(const [width,height] of [[1280,800],[1440,900],[390,844]]){
+ for(const [width,height] of [[320,740],[360,800],[390,844],[412,915],[844,390],[1280,800],[1440,900]]){
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/api/v1/session',r=>r.fulfill({json:{paired:true,control:true,csrf:'fixture'}}));
   await page.route('**/api/v1/actions/**',async r=>{requests.push({url:r.request().url(),body:r.request().postDataJSON()});await r.fulfill({json:{status:'success',reason:'macro_started',state:null}});});
@@ -13,6 +13,11 @@ try{
    window.EventSource=class{constructor(){this.timer=setInterval(()=>{const at=new Date().toISOString();this.onmessage?.({data:JSON.stringify({sentAt:at,buttons:profiles[0].buttons,profiles,defaultProfile:'gaming',telemetry:{collectedAt:at,metrics:{},volumes:[],history:{}},game:{status:'inactive'},desktop:{status:'live',buttonProtocol:window.oldHelper?1:2,collectedAt:at,volume:50,muted:false,displays:[],macro:window.demoMacro}})});},100);}close(){clearInterval(this.timer);}};
   },profiles);
   await page.goto('http://127.0.0.1:5177');await page.getByRole('button',{name:'MACRO 1',exact:true}).waitFor();
+  if(width<=1000){
+   await page.getByRole('button',{name:/FPS/}).click();await page.locator('#game-metrics').waitFor();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Expanded phone overflow ${width}x${height}`);
+   await page.getByRole('button',{name:'Collapse game metrics',exact:true}).click();
+  }
   if(width>1000){for(const expanded of [false,true]){if(expanded)await page.getByRole('button',{name:/FPS/}).click();assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),`Overview profile overflow ${width}/${expanded}`);if(expanded)await page.getByRole('button',{name:'Collapse game metrics',exact:true}).click();}}
   assert.equal(await page.locator('.system-buttons button').count(),4);await page.getByRole('button',{name:'MACRO 1',exact:true}).click();assert.deepEqual(requests[0].body,{action:'macro-0',profile:'gaming'});
   await page.getByLabel('Button profile').selectOption('work');await page.getByRole('button',{name:'CLOCK MODE',exact:true}).waitFor();

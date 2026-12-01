@@ -8,6 +8,10 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Bundle;
+import android.os.Build;
+import android.content.res.Configuration;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -25,6 +29,8 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Button;
 import android.text.InputType;
 import android.view.WindowManager;
 
@@ -46,6 +52,8 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         if (getPackageName().equals("local.heimdall.releasecheck")) WebView.setWebContentsDebuggingEnabled(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+            android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> navigateBack());
         String saved = getPreferences(MODE_PRIVATE).getString("origin", "");
         if (saved.isEmpty()) { configure(); return; }
         openDashboard(saved);
@@ -57,9 +65,18 @@ public final class MainActivity extends Activity {
         input.setSingleLine(true);
         input.setHint("https://192.168.1.100:8443");
         input.setText(getPreferences(MODE_PRIVATE).getString("origin", ""));
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int padding = (int)(20 * getResources().getDisplayMetrics().density);
+        form.setPadding(padding, 0, padding, 0);
+        form.addView(input);
+        Button help = new Button(this);
+        help.setText("Setup, privacy & support");
+        help.setOnClickListener(v -> showHelp());
+        form.addView(help);
         final AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Connect Heimdall")
             .setMessage("Enter the workstation HTTPS address from Windows Setup. Install its CA certificate first. Long-press a blank dashboard area to change workstations.")
-            .setView(input).setPositiveButton("Connect", null).setNeutralButton("Scan PC QR", (d,w) -> chooseLinkSource())
+            .setView(form).setPositiveButton("Connect", null).setNeutralButton("Scan PC QR", (d,w) -> chooseLinkSource())
             .setNegativeButton("Cancel", (d,w) -> { if(browser==null)finish(); }).create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try {
@@ -206,6 +223,15 @@ public final class MainActivity extends Activity {
         content.addView(browser, new FrameLayout.LayoutParams(-1, -1));
         content.addView(retry, new FrameLayout.LayoutParams(-1, -1));
         setContentView(content);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            content.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets safe = insets.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return insets;
+            });
+            content.requestApplyInsets();
+        }
         immersive();
         browser.loadUrl(dashboard);
     }
@@ -223,10 +249,37 @@ public final class MainActivity extends Activity {
     }
 
     private void immersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+            return;
+        }
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+
+    @Override public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        immersive();
+        if (browser != null) browser.requestApplyInsets();
+    }
+
+    private void navigateBack() {
+        if (browser != null && browser.canGoBack()) browser.goBack();
+        else finish();
+    }
+
+    @Override public void onBackPressed() { navigateBack(); }
+
+    private void showHelp() {
+        new AlertDialog.Builder(this).setTitle("Heimdall · Ravencache")
+            .setMessage("Requires the free Heimdall Windows companion on your own PC and a reachable network. Install the PC's certificate on this device, then enter its HTTPS address or scan its linking QR. Pairing requires a code generated on that PC. No developer account or subscription is required.\n\nPhones support portrait and landscape; rotate your device to choose. Long-press blank dashboard space to change PCs.\n\nPrivacy: camera access is optional and used only while scanning a QR. Camera frames are decoded on-device, not uploaded or saved. The app stores your PC address and origin-scoped pairing cookies, plus dashboard preferences. Telemetry and requested controls pass directly between this device and your chosen PC. There are no advertising or analytics SDKs in this launcher.\n\nTo remove local data, clear this app's storage in Android Settings. Revoke paired devices in Windows Setup to remove their access. Uninstalling the Android app does not delete the Windows companion's settings.\n\nSupport and feature requests: Dev@ravencache.dev\nSource and Windows download: github.com/Ravencached/Heimdall")
+            .setPositiveButton("Close", null).show();
     }
 
     private static int port(Uri uri) { return uri.getPort() == -1 ? 443 : uri.getPort(); }

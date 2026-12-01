@@ -10,7 +10,7 @@ on that setup. Installation on a separate clean PC is still unverified.
 
 ![Heimdall Overview](docs/screenshots/overview.png)
 
-[Macro deck guide](docs/macros.md) · [QR linking guide](docs/qr-linking.md) · [Appearance and layout guide](docs/appearance.md) · [Beta testing and compatibility](docs/beta-testing.md)
+[Android / Google Play preparation](docs/google-play.md) · [Privacy policy](docs/privacy.md) · [Macro deck guide](docs/macros.md) · [QR linking guide](docs/qr-linking.md) · [Appearance and layout guide](docs/appearance.md) · [Beta testing and compatibility](docs/beta-testing.md)
 
 ## Download
 

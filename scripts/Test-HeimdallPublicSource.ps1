@@ -12,8 +12,10 @@ if(-not $files.Count){throw 'Empty public source tree.'}
 $problems=@()
 foreach($file in $files){
     $relative=$file.Replace('\','/')
-    if($relative -match '(^|/)(runtime|publish|backups|node_modules|bin|obj|dist|public|\.codex|\.agents|\.aws)/|\.(pfx|p12|jks|keystore|key|pem|mp4|jpg)$|(^|/)(host|devices|pairing|buttons)\.json$' -or
-        ($relative -match '\.png$' -and $relative -notmatch '^docs/screenshots/[a-z0-9-]+\.png$')){$problems+="Forbidden file: $relative";continue}
+    $generatedFrame=$relative -match '^src/Heimdall.Web/public/frames/(metal|runes|neon|minimal)\.png$'
+    if($relative -match '(^|/)(runtime|publish|backups|node_modules|bin|obj|dist|\.codex|\.agents|\.aws)/|\.(pfx|p12|jks|keystore|key|pem|mp4|jpg)$|(^|/)(host|devices|pairing|buttons)\.json$' -or
+        ($relative -match '(^|/)public/' -and -not $generatedFrame) -or
+        ($relative -match '\.png$' -and -not $generatedFrame -and $relative -notmatch '^docs/screenshots/[a-z0-9-]+\.png$')){$problems+="Forbidden file: $relative";continue}
     if($relative -match '\.png$'){continue}
     $text=[IO.File]::ReadAllText((Join-Path $root $file))
     # Check only concrete deployment identifiers; ordinary environment variables and examples are allowed.

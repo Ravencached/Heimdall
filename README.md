@@ -4,23 +4,25 @@ A Windows telemetry and control dashboard for the tablet beside your main screen
 See hardware readings and game performance, control media and HDR, and give the
 shortcuts you actually use their own buttons.
 
-**Public beta — 1.0.0-rc.2.** Tested on the development PC and Fire HD 8, with
+**Public beta — 1.0.0-rc.3.** Tested on the development PC and Fire HD 8, with
 Windows CI and automated checks. Startup, recovery and current FPS are confirmed
 on that setup. Installation on a separate clean PC is still unverified.
 
 ![Heimdall Overview](docs/screenshots/overview.png)
 
+[Appearance and layout guide](docs/appearance.md) · [Beta testing and compatibility](docs/beta-testing.md)
+
 ## Download
 
 | Download | Use |
 | --- | --- |
-| [Windows installer, self-signed as Ravencache](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-Setup-win-x64-self-signed.exe) | Recommended setup path; Windows trust warnings are still expected |
-| [Original unsigned installer](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-Setup-win-x64.exe) | Same installer payload without the outer self-signature |
-| [Portable Windows ZIP](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-portable-win-x64.zip) | Extract, then run `tools/pwsh/pwsh.exe -NoProfile -File scripts/Heimdall-Setup.ps1` |
-| [Android APK](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.2/Heimdall-1.0.0-rc.2-Android.apk) | Landscape immersive client, Android 9+; sideloaded, not a Play Store release |
+| [Windows installer, self-signed as Ravencache](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-Setup-win-x64-self-signed.exe) | Recommended setup path; Windows trust warnings are still expected |
+| [Original unsigned installer](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-Setup-win-x64.exe) | Same installer payload without the outer self-signature |
+| [Portable Windows ZIP](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-portable-win-x64.zip) | Extract, then run `tools/pwsh/pwsh.exe -NoProfile -File scripts/Heimdall-Setup.ps1` |
+| [Android APK](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-Android.apk) | Landscape immersive client, Android 9+; sideloaded, not a Play Store release |
 
-[All downloads and checksums](https://github.com/Ravencached/Heimdall/releases/tag/v1.0.0-rc.2)
-· [Release notes](docs/release-notes-v1.md) · [Screenshots](docs/screenshots/README.md)
+[All downloads and checksums](https://github.com/Ravencached/Heimdall/releases/tag/v1.0.0-rc.3)
+· [Release notes](docs/release-notes-rc3.md) · [Screenshots](docs/screenshots/README.md)
 
 The optional Ravencache signature identifies a signing key, not an independently
 verified publisher. Windows may still warn or block the download. Only that outer
@@ -28,16 +30,20 @@ installer is Authenticode-signed. Other downloads are covered by a separately
 signed SHA-256 manifest. No signing trust is installed automatically.
 [Signature scope and verification](docs/signing.md).
 
+[Watch the 30-second UI tour](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-tour.mp4) — recorded UI examples; no Windows actions are invoked.
+
 ## What it does
 
 - CPU/GPU/RAM readings, temperatures, storage capacity and supported throughput.
 - Current/rolling FPS, 1% and 0.1% lows, and an expandable frame-time chart.
 - Windows media playback, volume, mute and observed HDR state.
 - Up to four system buttons: your labels/icons, built-in actions, shortcuts or app launches.
-- Custom header/node names, timezone, Clock Mode, idle delay and an animated protocol splash.
+- Four layouts: Overview, Gaming, Compact and a dedicated Controls deck.
+- Six palettes, real PNG frames, custom image frames and shareable appearance packs.
+- Connection health and reconnect, plus custom names, timezone, Clock Mode and splash.
 - Local HTTPS with pairing, read-only/control permissions and revocable sessions.
 
-The release frame and splash are original CSS/SVG. There are no dead navigation
+The release includes generated PNG frame artwork and a code-drawn splash. There are no dead navigation
 tabs or unassigned control placeholders. Screenshots use recorded readings from
 the development PC and disclose presentation examples.
 
@@ -48,7 +54,7 @@ The tablet needs Android 9+ with an updated WebView, or a Chromium-based browser
 (80+). The Windows download bundles .NET and its management PowerShell runtime;
 Node and the SDK are not required to use it.
 
-1. Install under the Windows account you normally use. Open **Heimdall Setup**.
+1. Install under the Windows account you normally use. Open **Heimdall Companion**.
 2. Choose a reserved LAN IPv4 address, header/node defaults and a collector mode.
 3. Configure the scoped firewall rule, start Heimdall and follow the tablet CA guide.
 4. Open the workstation HTTPS address on the tablet and enter a locally generated pairing code.

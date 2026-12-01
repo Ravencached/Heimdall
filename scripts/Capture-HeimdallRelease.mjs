@@ -63,15 +63,26 @@ try{
   await p.screenshot({path:output+'/clock-mode.png'});await p.close();
   p=await page();await p.getByRole('button',{name:'Settings',exact:true}).click();
   await p.getByRole('dialog').waitFor();await p.screenshot({path:output+'/display-settings.png'});await p.close();
+  for(const [name,layout,palette,frame] of [['gaming','gaming','Bifrost','runes'],['compact','compact','Frost','metal'],['controls','controls','Ember','neon']]) {
+    p=await page();await p.getByRole('button',{name:'Settings',exact:true}).click();
+    await p.getByLabel('Dashboard layout',{exact:true}).selectOption(layout);await p.locator('.theme-designer summary').click();
+    await p.getByRole('button',{name:palette,exact:true}).click();await p.getByLabel('Frame style',{exact:true}).selectOption(frame);
+    await p.getByRole('button',{name:'Save settings',exact:true}).click();
+    await p.screenshot({path:output+'/layout-'+name+'.png'});await p.close();
+  }
+  p=await page();await p.getByRole('button',{name:'Settings',exact:true}).click();
+  await p.locator('.theme-designer summary').click();
+  await p.locator('.frame-gallery').scrollIntoViewIfNeeded();
+  await p.screenshot({path:output+'/frame-picker.png'});await p.close();
   const examples=[{id:'hdr',label:'HDR',icon:'screen',kind:'builtin',builtin:'hdr'},{id:'voice',label:'VOICE MUTE',icon:'keyboard',kind:'shortcut'},{id:'app',label:'OPEN APP',icon:'launch',kind:'application'},{id:'clock',label:'CLOCK MODE',icon:'clock',kind:'builtin',builtin:'clock'}];
   p=await page(1280,800,{buttons:examples});await p.locator('.system-buttons').getByRole('button',{name:'VOICE MUTE',exact:true}).waitFor();
   await p.screenshot({path:output+'/custom-buttons-example.png'});await p.close();
   p=await page(390,844);await p.screenshot({path:output+'/narrow-layout.png',fullPage:true});await p.close();
   p=await page(1280,800,{animation:true});await p.getByRole('button',{name:'Skip Heimdall animation'}).waitFor();
   await p.screenshot({path:output+'/protocol-splash.png'});await p.close();
-  await writeFile(output+'/README.md',`# Release screenshots\n\nCaptured from Heimdall 1.0.0-rc.2's code-drawn release UI. Hardware and game\nreadings come from a recorded Ygg snapshot captured at ${snapshot.sentAt}.\nThey are examples of an individual system, not benchmark claims. Generic header,\nnode, volume and media labels are used for presentation/privacy. The custom-buttons\nimage demonstrates example assignments; no shortcut or app was invoked or\nassigned on the live machine. Capture requests for Windows actions are blocked.\n\n- overview.png — Overview, 1280×800, with recorded hardware readings.\n- game-metrics.png — Expanded FPS/frame-time view, 1440×900; captured game state.\n- clock-mode.png — Clock Mode, 1280×800.\n- display-settings.png — Display customization, 1280×800.\n- custom-buttons-example.png — Four-slot example configuration, 1280×800.\n- narrow-layout.png — Responsive 390-pixel portrait layout (full page).\n- protocol-splash.png — Original CSS/SVG animation, 1280×800, inactive-game presentation.\n\nThe supplied private PNG/JPG/MP4 artwork is not used in these screenshots.\n`);
+  await writeFile(output+'/README.md',`# Release screenshots\n\nCaptured from Heimdall 1.0.0-rc.3's raster-frame release UI. Hardware and game\nreadings come from a recorded Ygg snapshot captured at ${snapshot.sentAt}.\nThey are examples of an individual system, not benchmark claims. Generic header,\nnode, volume and media labels are used for presentation/privacy. The custom-buttons\nimage demonstrates example assignments; no shortcut or app was invoked or\nassigned on the live machine. Capture requests for Windows actions are blocked.\n\n- overview.png — Overview, 1280×800, with recorded hardware readings.\n- game-metrics.png — Expanded FPS/frame-time view, 1440×900; captured game state.\n- clock-mode.png — Clock Mode, 1280×800.\n- display-settings.png — Display customization, 1280×800.\n- custom-buttons-example.png — Four-slot example configuration, 1280×800.\n- narrow-layout.png — Responsive 390-pixel portrait layout (full page).\n- protocol-splash.png — Original CSS/SVG animation, 1280×800, inactive-game presentation.\n\nThe supplied private PNG/JPG/MP4 artwork is not used in these screenshots.\n`);
   await appendFile(output+'/README.md','\n## Gallery\n\n'+[['Overview','overview.png'],['Game metrics','game-metrics.png'],['Clock Mode','clock-mode.png'],['Example system buttons','custom-buttons-example.png'],['Display settings','display-settings.png'],['Protocol splash','protocol-splash.png']].map(([title,file])=>`### ${title}\n\n![${title}](${file})\n`).join('\n'));
-  console.log('Seven public-safe release screenshots captured.');
+  console.log('Eleven public-safe release screenshots captured.');
 }finally{
   if(browser)await browser.close();
   const revoked=await call('/api/v1/session/revoke','POST',undefined,cookie,csrf);

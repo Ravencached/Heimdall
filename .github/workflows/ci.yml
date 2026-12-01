@@ -39,6 +39,10 @@ jobs:
             Start-Sleep -Seconds 3
             node tests/preferences.mjs
             if ($LASTEXITCODE) { throw 'Preferences failed' }
+            node tests/theme.mjs
+            if ($LASTEXITCODE) { throw 'Theme designer failed' }
+            node tests/appearance.mjs
+            if ($LASTEXITCODE) { throw 'Appearance packs and layouts failed' }
             node tests/clock.mjs
             if ($LASTEXITCODE) { throw 'Clock failed' }
             node tests/visual.mjs

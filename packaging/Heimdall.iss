@@ -1,5 +1,5 @@
 #ifndef Version
-  #define Version "1.0.0-rc.2"
+  #define Version "1.0.0-rc.3"
 #endif
 #ifndef Stage
   #error Stage is required
@@ -36,12 +36,12 @@ SetupLogging=yes
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\Heimdall Setup"; Filename: "{app}\tools\pwsh\pwsh.exe"; Parameters: "-NoProfile -WindowStyle Hidden -File ""{app}\scripts\Heimdall-Setup.ps1"""; WorkingDir: "{app}"
+Name: "{group}\Heimdall Companion"; Filename: "{app}\tools\pwsh\pwsh.exe"; Parameters: "-NoProfile -WindowStyle Hidden -File ""{app}\scripts\Heimdall-Setup.ps1"""; WorkingDir: "{app}"
 Name: "{group}\Heimdall System Buttons"; Filename: "{app}\tools\pwsh\pwsh.exe"; Parameters: "-NoProfile -WindowStyle Hidden -File ""{app}\scripts\Edit-HeimdallButtons.ps1"""; WorkingDir: "{app}"
 Name: "{group}\Uninstall Heimdall"; Filename: "{uninstallexe}"
 
 [Run]
-Filename: "{app}\tools\pwsh\pwsh.exe"; Parameters: "-NoProfile -WindowStyle Hidden -File ""{app}\scripts\Heimdall-Setup.ps1"""; Description: "Configure Heimdall"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\tools\pwsh\pwsh.exe"; Parameters: "-NoProfile -WindowStyle Hidden -File ""{app}\scripts\Heimdall-Setup.ps1"""; Description: "Open Heimdall Companion"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
 Filename: "{app}\tools\pwsh\pwsh.exe"; Parameters: "-NoProfile -File ""{app}\scripts\Manage-Heimdall.ps1"" Remove"; Flags: runhidden waituntilterminated; RunOnceId: "StopHeimdall"

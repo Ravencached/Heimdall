@@ -1,13 +1,13 @@
 # v1 candidate acceptance
 
-Candidate: **1.0.0-rc.2**, prepared November 30, 2026. Not a public stable release.
+Candidate: **1.0.0-rc.3**, prepared December 1, 2026. Not a public stable release.
 Unchanged release infrastructure retains the prior candidate's results below;
-the new button feature has its own policy, dispatch, editor and layout checks.
+appearance packs, layouts and companion changes have additional checks below.
 
 | Gate | Result |
 | --- | --- |
 | Original code license | MIT, selected by owner |
-| Supplied media redistribution | Excluded; original CSS/SVG release theme |
+| Supplied media redistribution | Excluded; generated PNG frames and a code-drawn splash |
 | Dependency audit | npm full audit: zero known vulnerabilities after Preact/Vite patches; collector NuGet vulnerability scan: none reported |
 | Windows payload | Self-contained host, session helper and collector; bundled management PowerShell and checksum-pinned PresentMon |
 | Installer | Compiled; isolated per-user install, upgrade and uninstall passed on development Windows |
@@ -25,6 +25,11 @@ the new button feature has its own policy, dispatch, editor and layout checks.
 | Clock/splash final regression | Passed idle/game suppression, offline timebase, animation skip, hourly replay, automatic dismissal and reduced-motion checks |
 | Configured upgrade/backup | Exact hashes of configuration, server key, CA and device state preserved; matching rollback backup verified; uninstall preserved local state |
 | Android | Side-by-side Fire HD 8 setup rejects HTTP, loads trusted HTTPS, pairs read-only, survives force-stop/relaunch, displays correct Eastern time and revokes its test session; temporary app removed and original HUD restored |
+| Appearance designer and packs | Six palettes, PNG frames, raster normalization, export/import privacy, unknown/oversized pack rejection, quota errors and cancel/persistence passed |
+| Layout presets | Overview, Gaming, Compact and Controls fit 1280×800, 1440×900 and 390×844; saved selection and cancel passed |
+| Windows Companion | Five-page form, 25 actions, 44px action targets and LAN interface discovery smoke check passed; update endpoint available only on explicit click |
+| Android appearance packs | Real Fire HD 8 system export/import, saved neon/Controls layout and force-stop/relaunch persistence passed; test session revoked and temporary app removed |
+| Connection health | Live status and reconnect action passed browser checks; unreachable reasons remain explicitly uncertain |
 | Fresh Windows VM/account | Unverified; isolated directory test does not satisfy this gate |
 | Other GPU/device combinations | Unverified |
 | Windows Authenticode signing | Original installer unsigned; separate Ravencache self-signed variant prepared with explicit untrusted status; see release SIGNING.json |

@@ -1,11 +1,13 @@
 import { render, type ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { applyTheme } from './Theme';
 import { Icon, type IconName } from './icons';
 import { Splash } from './Splash';
 import { ClockScreen } from './ClockScreen';
 import { Settings, loadPreferences, type Preferences } from './Preferences';
 import type { ActionReply, Desktop, Game, Metric, Sample, Session, Snapshot, Telemetry, SystemButton } from './wire';
 import './hud.css';
+import './theme.css';
 if (import.meta.env.VITE_RELEASE_THEME === 'true') document.documentElement.dataset.theme = 'release';
 
 const base = '/api/v1';
@@ -139,6 +141,7 @@ function App() {
     { id: 'clock', label: 'CLOCK MODE', icon: 'clock', kind: 'builtin', builtin: 'clock' }
   ]);
   const [preferences, setPreferences] = useState<Preferences>(loadPreferences);
+  useLayoutEffect(() => { applyTheme(preferences.theme); document.documentElement.dataset.layout = preferences.layout; }, [preferences.theme, preferences.layout]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const title = preferences.title || hud.title;
   const node = preferences.node || hud.node;
@@ -355,6 +358,7 @@ function App() {
   return <main class={'hud' + (expanded ? ' expanded' : '')}
     onPointerDown={() => { lastInteraction.current = Date.now(); }}
     onKeyDown={() => { lastInteraction.current = Date.now(); }}>
+
     <header class="hud-header">
       <div class="brand"><Icon name="tree" /><h1 title={title}>{title}</h1></div>
       <div class="node">NODE: {node} <i /> <span class={connected ? 'online' : 'offline'}>{connected ? 'ONLINE' : session?.paired ? 'CONNECTION LOST' : 'PAIRING'} <b /></span>
@@ -374,6 +378,7 @@ function App() {
         <button class="control">Pair device</button>
       </form> : pairError ? <button class="control" onClick={refreshSession}>Retry connection</button> : <p>Connecting…</p>}
       <p role="status">{pairError}</p>
+      <p>On Windows, open Heimdall Companion → Connect tablet → Pair. Codes are one-time and expire after ten minutes. Choose read-only for a display without Windows controls.</p>
     </section> : <>
       <div class="primary-grid">
         <Primary id="cpu" data={data} /><Primary id="gpu" data={data} /><Primary id="ram" data={data} />
@@ -449,7 +454,9 @@ function App() {
     </footer>
     {clockMode && <ClockScreen now={displayNow} node={node} timeZone={preferences.timeZone} online={connected} dismiss={dismissClock} />}
     {splash && <Splash dismiss={dismissSplash} />}
-    {settingsOpen && <Settings preferences={preferences} host={hud} save={setPreferences} close={() => {
+    {settingsOpen && <Settings preferences={preferences} host={hud}
+      health={{ paired: !!session?.paired, connected, control: !!session?.control, network: navigator.onLine, lastUpdate: received, desktop: !!desktop, sensors: !!data, game: game?.status ?? 'unavailable' }}
+      reconnect={() => window.dispatchEvent(new Event('pageshow'))} save={setPreferences} close={() => {
       lastInteraction.current = Date.now();
       setSettingsOpen(false);
     }} />}

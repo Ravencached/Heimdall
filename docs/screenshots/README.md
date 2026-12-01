@@ -1,7 +1,7 @@
 # Release screenshots
 
-Captured from Heimdall 1.0.0-rc.2's code-drawn release UI. Hardware and game
-readings come from a recorded Ygg snapshot captured at 2026-11-30T06:28:57.2747301+00:00.
+Captured from Heimdall 1.0.0-rc.3's raster-frame release UI. Hardware and game
+readings come from a recorded Ygg snapshot captured at 2026-12-01T13:27:29.2396188+00:00.
 They are examples of an individual system, not benchmark claims. Generic header,
 node, volume and media labels are used for presentation/privacy. The custom-buttons
 image demonstrates example assignments; no shortcut or app was invoked or
@@ -42,3 +42,13 @@ The supplied private PNG/JPG/MP4 artwork is not used in these screenshots.
 ### Protocol splash
 
 ![Protocol splash](protocol-splash.png)
+
+### Layout examples
+
+![Gaming](layout-gaming.png)
+
+![Compact](layout-compact.png)
+
+![Controls](layout-controls.png)
+
+![Frame picker](frame-picker.png)

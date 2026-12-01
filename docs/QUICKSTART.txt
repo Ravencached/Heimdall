@@ -4,11 +4,11 @@ REQUIREMENTS
 Windows 11 x64, an interactive desktop login, and a Private home LAN.
 Android 9+ with an updated WebView, or a Chromium-based browser (80+).
 The Windows installer bundles .NET and PowerShell; Node and the SDK are not required.
-This release candidate is unsigned. Confirm its checksum from the release page.
+The optional self-signature is not independently trusted. Check release signatures and checksums.
 
 FIRST RUN
 1. Install for the desktop account you actually use. Do not run setup as another user.
-2. Open Heimdall Setup from Start. Pick the LAN IPv4 address, preferably reserved
+2. Open Heimdall Companion > Connect tablet from Start. Pick the LAN IPv4 address, preferably reserved
    in your router. Configure the header and node label.
 3. Select Standalone for one Heimdall hardware collector. If you already run
    YggWidgets, choose External and its heimdall-sensors.json feed. WindowsOnly
@@ -32,7 +32,7 @@ pairing again. TLS errors are never bypassed. A user-installed CA is supported.
 If credential storage requires an unknown PIN, stop and repair the Android setup;
 Heimdall does not require rooting, TWRP or disabling certificate validation.
 
-Settings changes the header, node, timezone, clock delay and splash preference.
+Settings changes layout, theme/frame, header, node, timezone, clock delay and splash. Appearance packs import/export only the look and layout. Settings > Connection health explains current freshness and permissions and offers Reconnect.
 Windows Start > Heimdall System Buttons assigns up to four system controls.
 Choose labels, icons, built-in actions, shortcuts or local .exe launches. Changes
 appear on paired displays automatically. See docs/buttons.md for details.

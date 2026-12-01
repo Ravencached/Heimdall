@@ -35,3 +35,7 @@ grant in this repository. They are excluded from public source exports and
 binary releases. Releases use original CSS/SVG artwork and an animated protocol
 splash. Do not make the private development repository public: its history
 contains those assets and deployment-specific documentation.
+
+## Generated frame artwork
+
+The metal, runic, neon and minimal PNG frames shipped under src/Heimdall.Web/public/frames are newly AI-generated artwork distributed under the project's MIT terms to the extent copyright applies. They are separate from the private supplied dashboard reference and video, which are excluded. No exclusivity is claimed for generated artwork.

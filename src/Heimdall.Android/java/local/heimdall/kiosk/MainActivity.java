@@ -16,6 +16,11 @@ import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
+import android.webkit.JavascriptInterface;
+import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,6 +34,11 @@ public final class MainActivity extends Activity {
     private String dashboard;
     private WebView browser;
     private TextView retry;
+    private ValueCallback<Uri[]> frameCallback;
+    private static final int FRAME_FILE = 1207;
+    private static final int EXPORT_PACK = 1208;
+    private boolean choosingPack;
+    private String pendingPack;
 
     @Override
     public void onCreate(Bundle state) {
@@ -58,7 +68,9 @@ public final class MainActivity extends Activity {
                     || candidate.getPort() == 0 || candidate.getPort() > 65535) throw new IllegalArgumentException();
                 String address = candidate.buildUpon().path("").build().toString();
                 String previous = getPreferences(MODE_PRIVATE).getString("origin", "");
-                if (!address.equals(previous)) {
+                // First-run migration from the original fixed-origin launcher retains
+                // its origin-scoped pairing. Explicit workstation changes still clear it.
+                if (!previous.isEmpty() && !address.equals(previous)) {
                     CookieManager.getInstance().removeAllCookies(null);
                     CookieManager.getInstance().flush();
                     android.webkit.WebStorage.getInstance().deleteAllData();
@@ -89,7 +101,52 @@ public final class MainActivity extends Activity {
         browser.getSettings().setMediaPlaybackRequiresUserGesture(false);
         browser.getSettings().setAllowFileAccess(false);
         browser.getSettings().setAllowContentAccess(false);
+        browser.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void exportPack(String content) {
+                if (content == null || content.length() > 1100000) return;
+                try {
+                    org.json.JSONObject pack = new org.json.JSONObject(content);
+                    if (!"heimdall-appearance".equals(pack.optString("format")) || pack.optInt("version") != 1
+                        || pack.length() != 4 || !pack.has("theme") || !pack.has("layout")) return;
+                } catch (Exception invalid) { return; }
+                runOnUiThread(() -> {
+                    if (browser == null || pendingPack != null || browser.getUrl() == null) return;
+                    Uri current = Uri.parse(browser.getUrl());
+                    if (!"https".equals(current.getScheme()) || !origin.getHost().equalsIgnoreCase(current.getHost()) || port(current) != port(origin)) return;
+                    pendingPack = content;
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, "Heimdall-appearance.json");
+                    try { startActivityForResult(intent, EXPORT_PACK); }
+                    catch (ActivityNotFoundException error) { pendingPack = null; Toast.makeText(MainActivity.this, "No document saver is available", Toast.LENGTH_LONG).show(); }
+                });
+            }
+        }, "HeimdallAppearance");
         CookieManager.getInstance().setAcceptThirdPartyCookies(browser, false);
+        browser.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (frameCallback != null) frameCallback.onReceiveValue(null);
+                frameCallback = callback;
+                if (params.getMode() != FileChooserParams.MODE_OPEN || params.isCaptureEnabled()) {
+                    frameCallback.onReceiveValue(null); frameCallback = null; return true;
+                }
+                try {
+                    Intent intent = params.createIntent();
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    choosingPack = false;
+                    for (String group : params.getAcceptTypes()) for (String type : group.split(","))
+                        if ("application/json".equals(type.trim()) || ".json".equals(type.trim())) choosingPack = true;
+                    // Older document providers do not consistently classify .json.
+                    // Packs are bounded here and schema-validated in the client.
+                    intent.setType(choosingPack ? "*/*" : "image/*");
+                    if (choosingPack) intent.removeExtra(Intent.EXTRA_MIME_TYPES);
+                    startActivityForResult(intent, FRAME_FILE);
+                } catch (ActivityNotFoundException error) {
+                    frameCallback.onReceiveValue(null); frameCallback = null;
+                    Toast.makeText(MainActivity.this, "No image picker is available on this device", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+        });
         browser.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -166,7 +223,45 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (frameCallback != null) { frameCallback.onReceiveValue(null); frameCallback = null; }
+        pendingPack = null;
         if (browser != null) { browser.stopLoading(); browser.destroy(); }
         super.onDestroy();
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == EXPORT_PACK) {
+            String content = pendingPack; pendingPack = null;
+            Uri selected = data == null ? null : data.getData();
+            if (result == RESULT_OK && content != null && selected != null && "content".equals(selected.getScheme())
+                && selected.getAuthority() != null && !selected.getAuthority().startsWith(getPackageName())
+                && checkUriPermission(selected, android.os.Process.myPid(), android.os.Process.myUid(), Intent.FLAG_GRANT_WRITE_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED) {
+                try (java.io.OutputStream output = getContentResolver().openOutputStream(selected, "wt")) {
+                    if (output == null) throw new java.io.IOException();
+                    output.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    Toast.makeText(this, "Appearance pack saved", Toast.LENGTH_SHORT).show();
+                } catch (Exception error) { Toast.makeText(this, "Could not save appearance pack", Toast.LENGTH_LONG).show(); }
+            }
+            immersive(); return;
+        }
+        if (request != FRAME_FILE || frameCallback == null) return;
+        ValueCallback<Uri[]> callback = frameCallback; frameCallback = null;
+        Uri[] files = WebChromeClient.FileChooserParams.parseResult(result, data);
+        Uri selected = files != null && files.length == 1 ? files[0] : null;
+        boolean accepted = false;
+        if (selected != null && "content".equals(selected.getScheme()) && selected.getAuthority() != null
+            && !selected.getAuthority().startsWith(getPackageName()) && selected.getUserInfo() == null
+            && checkUriPermission(selected, android.os.Process.myPid(), android.os.Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED) {
+            try (AssetFileDescriptor file = getContentResolver().openAssetFileDescriptor(selected, "r")) {
+                String type = getContentResolver().getType(selected);
+                accepted = file != null && file.getLength() <= (choosingPack ? 1100000 : 5L * 1024 * 1024)
+                    && (choosingPack ? true
+                        : ("image/png".equals(type) || "image/jpeg".equals(type) || "image/webp".equals(type)));
+            } catch (Exception error) { accepted = false; }
+        }
+        callback.onReceiveValue(accepted ? new Uri[] { selected } : null);
+        if (selected != null && !accepted) Toast.makeText(this, choosingPack ? "Choose a JSON appearance pack up to 1.1 MB" : "Choose a PNG, JPEG or WebP image up to 5 MiB", Toast.LENGTH_LONG).show();
+        immersive();
     }
 }

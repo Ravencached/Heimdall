@@ -1,5 +1,19 @@
 # Changes
 
+## 1.0.0-rc.3
+
+- Unified five-page Windows Companion, guided connection steps and explicit update checks.
+- Overview, Gaming, Compact and Controls display layouts.
+- Appearance-pack export/import with native Android document pickers and no credential/button transfer.
+- Connection health with freshness, permission/provider state and reconnect.
+- Generated raster frames, frame thumbnails, public screenshots and external-beta test guidance.
+
+- Per-display theme designer with six palettes, color pickers and hex fields.
+- Seven frame modes, local raster-image frames, edge-slice and width controls.
+- Full-dashboard preview, save/cancel, contrast guidance and appearance reset.
+- Android image chooser without broad storage permissions; legacy preferences migrate.
+- Regression checks for themes, local images, storage failures and responsive layouts.
+
 ## 1.0.0-rc.2
 
 - Configurable system panel with one to four named/icon buttons.

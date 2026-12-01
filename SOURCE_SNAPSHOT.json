@@ -1,7 +1,7 @@
 {
+  "applicationBaseRevision": "ed40a2ef35de54dc5a0c089561f542f8888705b1",
+  "notes": "Public RC4 source: local QR linking, Android camera/image decoding, explicit confirmation and read-only permission ceiling. Existing certificate trust remains required.",
   "theme": "raster-frames",
-  "version": "1.0.0-rc.3",
-  "applicationBaseRevision": "6c3f772078721045db5dda1afcba1d5ceb114bbc",
   "schemaVersion": 1,
-  "notes": "Public RC3 application source: appearance packs, layouts, companion and generated frame assets. No private deployment history or supplied private media."
+  "version": "1.0.0-rc.4"
 }

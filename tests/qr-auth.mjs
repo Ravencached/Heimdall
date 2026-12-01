@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {request} from 'node:https';
 import {readFile} from 'node:fs/promises';
+import {X509Certificate} from 'node:crypto';
 const origin=process.env.HEIMDALL_ORIGIN;
 if(!origin||!process.env.HEIMDALL_TEST_CA||!process.env.HEIMDALL_TEST_CODE)throw new Error('Isolated QR authorization test configuration required');
-const ca=await readFile(process.env.HEIMDALL_TEST_CA);
+const ca=new X509Certificate(await readFile(process.env.HEIMDALL_TEST_CA)).toString();
 function call(path,payload,extra={}){return new Promise((resolve,reject)=>{
  const req=request(origin+path,{method:'POST',ca,headers:{Origin:origin,'Content-Type':'application/json',...extra}},res=>{let body='';res.on('data',c=>body+=c);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body}));});
  req.setTimeout(8000,()=>req.destroy(new Error('QR authorization timed out')));req.on('error',reject);req.end(JSON.stringify(payload));

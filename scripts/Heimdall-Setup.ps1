@@ -77,6 +77,8 @@ Add-Button '4. Tablet guide' {
 }
 Add-Button 'Pair (control)' { & "$PSScriptRoot/New-HeimdallPairing.ps1" -Show; 'Pairing code displayed; expires after ten minutes.' }
 Add-Button 'Pair (read-only)' { & "$PSScriptRoot/New-HeimdallPairing.ps1" -ReadOnly -Show; 'Read-only code displayed; expires after ten minutes.' }
+Add-Button 'Link QR (control)' { & "$PSScriptRoot/Show-HeimdallLink.ps1"; 'QR closed. Any unused code was cancelled.' }
+Add-Button 'Link QR (read-only)' { & "$PSScriptRoot/Show-HeimdallLink.ps1" -ReadOnly; 'QR closed. Any unused code was cancelled.' }
 Add-Button 'Copy HTTPS address' { $config=Read-HeimdallConfig; [Windows.Forms.Clipboard]::SetText($config.Hud.Origin); 'Address copied. No credentials copied.' }
 $buttons=[Windows.Forms.FlowLayoutPanel]::new(); $buttons.Width=680; $buttons.Height=215; $pages['Startup and recovery'].Controls.Add($buttons)
 Add-Button 'Status' { & "$PSScriptRoot/Manage-Heimdall.ps1" Status }

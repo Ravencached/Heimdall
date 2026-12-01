@@ -2,6 +2,20 @@ using System.Text.Json;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Cryptography;
 using System.Security.Principal;
+using QRCoder;
+
+if (args.Length == 3 && args[0] == "--render-link-qr") {
+    try {
+        string payload = File.ReadAllText(args[1]);
+        if (payload.Length > 512 || !Uri.TryCreate(payload, UriKind.Absolute, out var link) || link.Scheme != "https"
+            || link.UserInfo.Length != 0 || link.AbsolutePath != "/" || link.Query.Length != 0 || !link.Fragment.StartsWith("#heimdall=1&code="))
+            throw new InvalidOperationException();
+        using var data = QRCodeGenerator.GenerateQrCode(payload, QRCodeGenerator.ECCLevel.Q);
+        using var png = new PngByteQRCode(data);
+        File.WriteAllBytes(args[2], png.GetGraphic(8));
+    } catch { Console.Error.WriteLine("Could not render a valid Heimdall linking QR."); Environment.ExitCode = 1; }
+    return;
+}
 
 if (args.Length == 2 && args[0] == "--validate-buttons") {
     var result = File.Exists(args[1]) ? ButtonCatalog.Load(args[1]) : new ButtonCatalog([], "file_missing");
@@ -60,7 +74,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRateLimiter();
 var api = app.MapGroup("/api/v1");
-api.MapPost("/pair", (PairRequest request, HttpContext context) => access.Pair(request.Code, context))
+api.MapPost("/pair", (PairRequest request, HttpContext context) => access.Pair(request.Code, request.RequestedControl, context))
     .RequireRateLimiting("pair");
 api.MapGet("/session", (HttpContext context) => access.Read(context));
 api.MapPost("/session/revoke", (HttpContext context) => access.Revoke(context));
@@ -117,5 +131,5 @@ api.MapPost("/actions/{category}", async (string category, ActionRequest payload
 }).RequireRateLimiting("actions");
 app.Run();
 
-record PairRequest(string? Code);
+record PairRequest(string? Code, bool? RequestedControl = null);
 record ActionRequest(string? Action);

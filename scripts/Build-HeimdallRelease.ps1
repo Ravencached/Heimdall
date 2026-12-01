@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Version='1.0.0-rc.3',[switch]$SkipInstaller,[switch]$AllowDirty,[string]$AndroidApk)
+param([string]$Version='1.0.0-rc.4',[switch]$SkipInstaller,[switch]$AllowDirty,[string]$AndroidApk)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[a-z0-9.]+)?$') { throw 'Invalid release version.' }
@@ -46,15 +46,16 @@ try {
     # Never copy public/: the private artwork/video are not licensed for release.
     Expand-Archive "$tools/powershell.zip" "$stage/tools/pwsh"
     Copy-Item "$tools/PresentMon-2.5.1-x64.exe" "$stage/tools"
-    foreach ($script in 'Release.Common','Manage-Heimdall','Configure-Heimdall','Heimdall-Setup','Edit-HeimdallButtons','Initialize-Heimdall','Set-HeimdallFirewall','New-HeimdallPairing','Export-HeimdallDiagnostics') {
+    foreach ($script in 'Release.Common','Manage-Heimdall','Configure-Heimdall','Heimdall-Setup','Show-HeimdallLink','Edit-HeimdallButtons','Initialize-Heimdall','Set-HeimdallFirewall','New-HeimdallPairing','Export-HeimdallDiagnostics') {
         Copy-Item "scripts/$script.ps1" "$stage/scripts"
     }
     Copy-Item LICENSE,THIRD-PARTY-NOTICES.md,CHANGELOG.md $stage
-    Copy-Item docs/QUICKSTART.txt,docs/release.md,docs/sensors.md,docs/buttons.md,docs/v1-acceptance.md,docs/appearance.md,docs/troubleshooting.md,docs/beta-testing.md,docs/release-notes-rc3.md "$stage/docs"
+    Copy-Item docs/QUICKSTART.txt,docs/release.md,docs/sensors.md,docs/buttons.md,docs/v1-acceptance.md,docs/appearance.md,docs/troubleshooting.md,docs/beta-testing.md,docs/release-notes-rc3.md,docs/qr-linking.md,docs/release-notes-rc4.md "$stage/docs"
     Copy-Item src/Heimdall.Web/node_modules/preact/LICENSE "$stage/licenses/Preact.txt"
     Copy-Item packaging/licenses/* "$stage/licenses" -Recurse
     # Preserve package metadata and every packaged license/notice alongside the binaries.
-    $assets=Get-Content src/Heimdall.Collector/obj/project.assets.json -Raw | ConvertFrom-Json
+    foreach($project in 'Collector','Host') {
+    $assets=Get-Content "src/Heimdall.$project/obj/project.assets.json" -Raw | ConvertFrom-Json
     $cache=$assets.packageFolders.PSObject.Properties.Name | Select-Object -First 1
     foreach ($library in $assets.libraries.PSObject.Properties) {
         if ($library.Value.type -ne 'package') { continue }
@@ -63,6 +64,7 @@ try {
         New-Item -ItemType Directory -Force $destination | Out-Null
         Get-ChildItem -LiteralPath $package -File -Recurse | Where-Object { $_.Name -match '(?i)license|notice|copying|copyright|\.nuspec$' } |
             ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $destination $_.Name) -Force }
+    }
     }
     @{version=$Version;builtAt=[DateTimeOffset]::UtcNow.ToString('O');source=$sourceIdentity;sourceKind=$sourceKind;dirty=$sourceDirty;theme='raster-frames';platform='win-x64'} |
         ConvertTo-Json | Set-Content "$stage/release.json" -Encoding utf8

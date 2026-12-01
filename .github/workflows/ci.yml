@@ -33,10 +33,14 @@ jobs:
           dotnet publish src/Heimdall.Host -c Release -o runtime/ci-host
           New-Item -ItemType Directory runtime/ci-host/wwwroot -Force | Out-Null
           Copy-Item src/Heimdall.Web/dist/* runtime/ci-host/wwwroot -Recurse -Force
+          pwsh -NoProfile -File tests/Test-Linking.ps1 -RendererPath runtime/ci-host/Heimdall.Host.exe
+          if ($LASTEXITCODE) { throw 'QR renderer, parser and lifecycle failed' }
           $directory=(Resolve-Path runtime/ci-host).Path
           $web=Start-Process "$directory/Heimdall.Host.exe" -WorkingDirectory $directory -ArgumentList '--Hud:Origin=http://127.0.0.1:5177','--Hud:LoopbackPreview=true','--Telemetry:Mode=WindowsOnly','--Desktop:AutoRecover=false' -WindowStyle Hidden -PassThru
           try {
             Start-Sleep -Seconds 3
+            node tests/linking.mjs
+            if ($LASTEXITCODE) { throw 'QR linking failed' }
             node tests/preferences.mjs
             if ($LASTEXITCODE) { throw 'Preferences failed' }
             node tests/theme.mjs

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Package=(Join-Path (Split-Path $PSScriptRoot) 'runtime/releases/1.0.0-rc.3/package'))
+param([string]$Package=(Join-Path (Split-Path $PSScriptRoot) 'runtime/releases/1.0.0-rc.4/package'))
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 & "$PSScriptRoot/Test-ScriptSyntax.ps1"
@@ -55,6 +55,17 @@ try {
         if ($LASTEXITCODE) { throw 'Isolated HTTPS authorization test failed.' }
     }
     $destination=Join-Path $probe 'diagnostics.json'
+    $env:HEIMDALL_TEST_CODE=& "$package/scripts/New-HeimdallPairing.ps1"
+    node "$PSScriptRoot/qr-auth.mjs"
+    if($LASTEXITCODE){throw 'QR authorization ceiling failed.'}
+    $env:HEIMDALL_TEST_CODE=& "$package/scripts/New-HeimdallPairing.ps1" -ReadOnly
+    $pendingFile=Join-Path $probe 'Heimdall/pairing.json'
+    $pending=Get-Content $pendingFile -Raw | ConvertFrom-Json; $pending.expires=[DateTimeOffset]::UtcNow.AddMinutes(-1).ToString('O')
+    $pending | ConvertTo-Json | Set-Content $pendingFile
+    try {
+        $env:HEIMDALL_TEST_QR_EXPIRED='true';node "$PSScriptRoot/qr-auth.mjs"
+        if($LASTEXITCODE){throw 'Expired QR authorization failed.'}
+    }finally{Remove-Item Env:HEIMDALL_TEST_QR_EXPIRED}
     & "$package/scripts/Export-HeimdallDiagnostics.ps1" -Destination $destination
     $report=Get-Content $destination -Raw
     foreach ($secret in $config.Kestrel.Certificates.Default.Password,$env:HEIMDALL_TEST_CODE) {

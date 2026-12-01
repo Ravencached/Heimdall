@@ -40,6 +40,9 @@ $classJar = Join-Path $work 'classes.jar'
 $keystore = Join-Path $runtime 'heimdall-signing.p12'
 $passwordFile = Join-Path $runtime 'signing-pass.txt'
 $env:JAVA_HOME = $JavaHome
+$decoder=Join-Path $runtime 'zxing-core-3.5.3.jar'
+if(-not (Test-Path -LiteralPath $decoder)) { Invoke-WebRequest 'https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar' -OutFile $decoder }
+if((Get-FileHash -LiteralPath $decoder -Algorithm SHA256).Hash -ne '8D8064C1636FDAEF7189DD9055C7D59950A8940A12F2293956446EC3C109FD82'){throw 'ZXing decoder checksum mismatch.'}
 
 Invoke-Tool (Join-Path $BuildTools 'aapt2.exe') @('compile','--dir',(Join-Path $source 'res'),'-o',$resources)
 $manifest=Join-Path $source 'AndroidManifest.xml'
@@ -49,12 +52,13 @@ if ($TestVariant) {
 }
 Invoke-Tool (Join-Path $BuildTools 'aapt2.exe') @('link','--manifest',$manifest,'-I',$AndroidJar,'--java',$generated,'-o',$unsigned,$resources)
 $inputs = @(Get-ChildItem -LiteralPath $generated,(Join-Path $source 'java') -Filter '*.java' -Recurse | Select-Object -ExpandProperty FullName)
-Invoke-Tool (Join-Path $JavaHome 'bin/javac.exe') (@('--release','8','-encoding','UTF-8','-classpath',$AndroidJar,'-d',$classes) + $inputs)
+Invoke-Tool (Join-Path $JavaHome 'bin/javac.exe') (@('--release','8','-encoding','UTF-8','-classpath',($AndroidJar+';'+$decoder),'-d',$classes) + $inputs)
 Invoke-Tool (Join-Path $JavaHome 'bin/jar.exe') @('--create','--file',$classJar,'-C',$classes,'.')
-Invoke-Tool (Join-Path $BuildTools 'd8.bat') @('--lib',$AndroidJar,'--min-api','28','--output',$dex,$classJar)
+Invoke-Tool (Join-Path $BuildTools 'd8.bat') @('--lib',$AndroidJar,'--min-api','28','--output',$dex,$classJar,$decoder)
 $archive = [IO.Compression.ZipFile]::Open($unsigned, [IO.Compression.ZipArchiveMode]::Update)
 try {
     $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $dex 'classes.dex'), 'classes.dex')
+    $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root 'packaging/licenses/ZXing.txt'), 'assets/ZXing-LICENSE.txt')
 } finally { $archive.Dispose() }
 Invoke-Tool (Join-Path $BuildTools 'zipalign.exe') @('-f','4',$unsigned,$aligned)
 

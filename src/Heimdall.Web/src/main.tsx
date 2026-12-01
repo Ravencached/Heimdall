@@ -1,6 +1,7 @@
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { applyTheme } from './Theme';
+import { consumePairingFragment } from './Link';
 import { Icon, type IconName } from './icons';
 import { Splash } from './Splash';
 import { ClockScreen } from './ClockScreen';
@@ -11,6 +12,7 @@ import './theme.css';
 if (import.meta.env.VITE_RELEASE_THEME === 'true') document.documentElement.dataset.theme = 'release';
 
 const base = '/api/v1';
+const scannedLink = consumePairingFragment();
 const immersiveLauncher = new URLSearchParams(window.location.search).get('display') === 'immersive';
 const defaults = { title: 'HEIMDALL // COMMAND HUD', node: 'WORKSTATION' };
 const available = (at: string | null | undefined, now: number, seconds: number) => {
@@ -150,8 +152,10 @@ function App() {
   const [received, setReceived] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [expanded, setExpanded] = useState(false);
-  const [code, setCode] = useState('');
-  const [pairError, setPairError] = useState('');
+  const [link, setLink] = useState(scannedLink.link);
+  const [linkError, setLinkError] = useState(scannedLink.error ?? '');
+  const [code, setCode] = useState(scannedLink.link?.code ?? '');
+  const [pairError, setPairError] = useState(scannedLink.error ?? '');
   const [actionMessage, setActionMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [splash, setSplash] = useState(false);
@@ -160,6 +164,13 @@ function App() {
   const lastInteraction = useRef(Date.now());
   const lastSnapshotReceived = useRef(0);
   const stableSince = useRef<number | null>(null);
+  useEffect(() => {
+    const consume = () => {
+      const scanned = consumePairingFragment(); setLink(scanned.link); setCode(scanned.link?.code ?? ''); setLinkError(scanned.error ?? '');
+    };
+    window.addEventListener('hashchange', consume);
+    return () => window.removeEventListener('hashchange', consume);
+  }, []);
 
   async function refreshSession() {
     const abort = new AbortController();
@@ -248,15 +259,23 @@ function App() {
 
   async function pair(event: SubmitEvent) {
     event.preventDefault();
+    if (link && link.expires <= Date.now()) { setPairError('This QR expired. Generate a new one in Windows Companion.'); return; }
     setPairError('');
     try {
-      const result = await fetch(base + '/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+      const result = await fetch(base + '/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, ...(link ? { requestedControl: link.scope === 'control' } : {}) }) });
       if (!result.ok) {
         setPairError(result.status === 429 ? 'Too many attempts. Try again in a minute.' : 'Invalid or expired pairing code.');
         return;
       }
-      setSession({ ...await result.json(), paired: true });
+      const granted = await result.json();
+      if (link?.scope === 'read' && granted.control) {
+        const revoked = await fetch(base + '/session/revoke', { method: 'POST', headers: { 'X-Heimdall-CSRF': granted.csrf } });
+        setPairError(revoked.ok ? 'The PC returned broader access than requested. Session revoked; update its Heimdall host.' : 'The PC returned broader access than requested. Stop Heimdall and revoke this session on Windows.');
+        return;
+      }
+      setSession({ ...granted, paired: true });
       setCode('');
+      setLink(undefined);
     } catch { setPairError('Could not reach Heimdall.'); }
   }
 
@@ -372,12 +391,14 @@ function App() {
     {!session?.paired ? <section class="panel pairing">
       <Heading icon="tree">PAIR HEIMDALL</Heading>
       {session ? <form onSubmit={pair}>
+        {link && <p class="link-offer">Scanned PC: {location.host}. Requested access: <strong>{link.scope === 'control' ? 'read and Windows controls' : 'read-only'}</strong>.
+          {' '}{now >= link.expires ? 'QR expired. Generate another on the PC.' : 'Confirm below to link this display. Only scan a QR shown by your own PC.'}</p>}
         <label for="pair-code">Enter the pairing code generated on {node}.</label>
-        <input id="pair-code" value={code} onInput={event => setCode(event.currentTarget.value)} autoComplete="one-time-code"
+        <input id="pair-code" value={code} onInput={event => { setCode(event.currentTarget.value); setLink(undefined); setLinkError(''); }} autoComplete="one-time-code"
           inputMode="numeric" maxLength={10} pattern="[0-9]{10}" required />
-        <button class="control">Pair device</button>
+        <button class="control" disabled={!!link && now >= link.expires}>Pair device</button>
       </form> : pairError ? <button class="control" onClick={refreshSession}>Retry connection</button> : <p>Connecting…</p>}
-      <p role="status">{pairError}</p>
+      <p role="status">{pairError || linkError}</p>
       <p>On Windows, open Heimdall Companion → Connect tablet → Pair. Codes are one-time and expire after ten minutes. Choose read-only for a display without Windows controls.</p>
     </section> : <>
       <div class="primary-grid">

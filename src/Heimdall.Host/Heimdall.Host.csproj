@@ -9,4 +9,7 @@
     <Compile Include="../Shared/DesktopContract.cs" Link="DesktopContract.cs" />
     <Compile Include="../Shared/SystemButtons.cs" Link="SystemButtons.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
 </Project>

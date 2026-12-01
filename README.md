@@ -4,25 +4,25 @@ A Windows telemetry and control dashboard for the tablet beside your main screen
 See hardware readings and game performance, control media and HDR, and give the
 shortcuts you actually use their own buttons.
 
-**Public beta — 1.0.0-rc.3.** Tested on the development PC and Fire HD 8, with
+**Public beta — 1.0.0-rc.4.** Tested on the development PC and Fire HD 8, with
 Windows CI and automated checks. Startup, recovery and current FPS are confirmed
 on that setup. Installation on a separate clean PC is still unverified.
 
 ![Heimdall Overview](docs/screenshots/overview.png)
 
-[Appearance and layout guide](docs/appearance.md) · [Beta testing and compatibility](docs/beta-testing.md)
+[QR linking guide](docs/qr-linking.md) · [Appearance and layout guide](docs/appearance.md) · [Beta testing and compatibility](docs/beta-testing.md)
 
 ## Download
 
 | Download | Use |
 | --- | --- |
-| [Windows installer, self-signed as Ravencache](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-Setup-win-x64-self-signed.exe) | Recommended setup path; Windows trust warnings are still expected |
-| [Original unsigned installer](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-Setup-win-x64.exe) | Same installer payload without the outer self-signature |
-| [Portable Windows ZIP](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-portable-win-x64.zip) | Extract, then run `tools/pwsh/pwsh.exe -NoProfile -File scripts/Heimdall-Setup.ps1` |
-| [Android APK](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-1.0.0-rc.3-Android.apk) | Landscape immersive client, Android 9+; sideloaded, not a Play Store release |
+| [Windows installer, self-signed as Ravencache](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.4/Heimdall-1.0.0-rc.4-Setup-win-x64-self-signed.exe) | Recommended setup path; Windows trust warnings are still expected |
+| [Original unsigned installer](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.4/Heimdall-1.0.0-rc.4-Setup-win-x64.exe) | Same installer payload without the outer self-signature |
+| [Portable Windows ZIP](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.4/Heimdall-1.0.0-rc.4-portable-win-x64.zip) | Extract, then run `tools/pwsh/pwsh.exe -NoProfile -File scripts/Heimdall-Setup.ps1` |
+| [Android APK](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.4/Heimdall-1.0.0-rc.4-Android.apk) | Landscape immersive client, Android 9+; sideloaded, not a Play Store release |
 
-[All downloads and checksums](https://github.com/Ravencached/Heimdall/releases/tag/v1.0.0-rc.3)
-· [Release notes](docs/release-notes-rc3.md) · [Screenshots](docs/screenshots/README.md)
+[All downloads and checksums](https://github.com/Ravencached/Heimdall/releases/tag/v1.0.0-rc.4)
+· [Release notes](docs/release-notes-rc4.md) · [Screenshots](docs/screenshots/README.md)
 
 The optional Ravencache signature identifies a signing key, not an independently
 verified publisher. Windows may still warn or block the download. Only that outer
@@ -30,7 +30,7 @@ installer is Authenticode-signed. Other downloads are covered by a separately
 signed SHA-256 manifest. No signing trust is installed automatically.
 [Signature scope and verification](docs/signing.md).
 
-[Watch the 30-second UI tour](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.3/Heimdall-tour.mp4) — recorded UI examples; no Windows actions are invoked.
+[Watch the 30-second UI tour](https://github.com/Ravencached/Heimdall/releases/download/v1.0.0-rc.4/Heimdall-tour.mp4) — recorded UI examples; no Windows actions are invoked.
 
 ## What it does
 
@@ -41,7 +41,7 @@ signed SHA-256 manifest. No signing trust is installed automatically.
 - Four layouts: Overview, Gaming, Compact and a dedicated Controls deck.
 - Six palettes, real PNG frames, custom image frames and shareable appearance packs.
 - Connection health and reconnect, plus custom names, timezone, Clock Mode and splash.
-- Local HTTPS with pairing, read-only/control permissions and revocable sessions.
+- Local QR linking, HTTPS, read-only/control permissions and revocable sessions. Certificate trust is still required.
 
 The release includes generated PNG frame artwork and a code-drawn splash. There are no dead navigation
 tabs or unassigned control placeholders. Screenshots use recorded readings from

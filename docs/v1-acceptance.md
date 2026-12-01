@@ -1,6 +1,6 @@
 # v1 candidate acceptance
 
-Candidate: **1.0.0-rc.3**, prepared December 1, 2026. Not a public stable release.
+Candidate: **1.0.0-rc.4**, prepared December 1, 2026. Not a public stable release.
 Unchanged release infrastructure retains the prior candidate's results below;
 appearance packs, layouts and companion changes have additional checks below.
 
@@ -30,6 +30,8 @@ appearance packs, layouts and companion changes have additional checks below.
 | Windows Companion | Five-page form, 25 actions, 44px action targets and LAN interface discovery smoke check passed; update endpoint available only on explicit click |
 | Android appearance packs | Real Fire HD 8 system export/import, saved neon/Controls layout and force-stop/relaunch persistence passed; test session revoked and temporary app removed |
 | Connection health | Live status and reconnect action passed browser checks; unreachable reasons remain explicitly uncertain |
+| QR linking | PNG/ZXing round trip, strict native parser, browser fragment cleanup/confirmation/expiry, Windows cancellation/cleanup and real Fire HD 8 image linking passed. Physical camera decoding unverified |
+| QR access cap | Read-only requests cap server grants; unexpected broader legacy-host grants are revoked in the browser |
 | Fresh Windows VM/account | Unverified; isolated directory test does not satisfy this gate |
 | Other GPU/device combinations | Unverified |
 | Windows Authenticode signing | Original installer unsigned; separate Ravencache self-signed variant prepared with explicit untrusted status; see release SIGNING.json |

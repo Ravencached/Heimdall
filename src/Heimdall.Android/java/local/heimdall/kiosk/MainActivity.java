@@ -39,6 +39,7 @@ public final class MainActivity extends Activity {
     private static final int EXPORT_PACK = 1208;
     private boolean choosingPack;
     private String pendingPack;
+    private static final int SCAN_LINK = 1209, QR_IMAGE = 1210;
 
     @Override
     public void onCreate(Bundle state) {
@@ -58,9 +59,14 @@ public final class MainActivity extends Activity {
         input.setText(getPreferences(MODE_PRIVATE).getString("origin", ""));
         final AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Connect Heimdall")
             .setMessage("Enter the workstation HTTPS address from Windows Setup. Install its CA certificate first. Long-press a blank dashboard area to change workstations.")
-            .setView(input).setPositiveButton("Connect", null).setNegativeButton("Cancel", (d,w) -> finish()).create();
+            .setView(input).setPositiveButton("Connect", null).setNeutralButton("Scan PC QR", (d,w) -> chooseLinkSource())
+            .setNegativeButton("Cancel", (d,w) -> { if(browser==null)finish(); }).create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try {
+                if(input.getText().toString().contains("#heimdall=")) {
+                    LinkOffer.parse(input.getText().toString().trim(),System.currentTimeMillis());
+                    dialog.dismiss();showLinkOffer(input.getText().toString().trim());return;
+                }
                 Uri candidate = Uri.parse(input.getText().toString().trim());
                 if (!"https".equals(candidate.getScheme()) || candidate.getHost() == null
                     || candidate.getUserInfo() != null || candidate.getQuery() != null || candidate.getFragment() != null
@@ -79,14 +85,17 @@ public final class MainActivity extends Activity {
                 dialog.dismiss();
                 if (browser != null) { browser.stopLoading(); browser.destroy(); }
                 openDashboard(address);
-            } catch (IllegalArgumentException error) { input.setError("Use only an HTTPS address and optional port, without a path or login."); }
+            } catch (Exception error) { input.setError("Use an HTTPS address without a path/login, or a fresh Heimdall linking QR."); }
         }));
         dialog.show();
     }
 
     private void openDashboard(String address) {
+        openDashboard(address, null);
+    }
+    private void openDashboard(String address, String fragment) {
         origin = Uri.parse(address);
-        dashboard = origin.buildUpon().appendQueryParameter("display", "immersive").build().toString();
+        dashboard = origin.buildUpon().appendQueryParameter("display", "immersive").encodedFragment(fragment).build().toString();
 
         browser = new WebView(this);
         browser.setBackgroundColor(BACKGROUND);
@@ -231,6 +240,36 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if(request == SCAN_LINK || request == QR_IMAGE) {
+            if(result != RESULT_OK || data == null) { if(browser==null)configure();return; }
+            if(request == SCAN_LINK) { showLinkOffer(data.getStringExtra("link"));return; }
+            Uri selected=data.getData();
+            if(selected==null || !"content".equals(selected.getScheme()) || selected.getAuthority()==null
+                || selected.getAuthority().startsWith(getPackageName()) || selected.getUserInfo()!=null
+                || checkUriPermission(selected,android.os.Process.myPid(),android.os.Process.myUid(),Intent.FLAG_GRANT_READ_URI_PERMISSION)!=PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this,"Choose a local QR image",Toast.LENGTH_LONG).show();if(browser==null)configure();return;
+            }
+            new Thread(() -> {
+                try(java.io.InputStream input=getContentResolver().openInputStream(selected)) {
+                    java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();byte[] buffer=new byte[8192];int count;
+                    while((count=input.read(buffer))!=-1){if(bytes.size()+count>5*1024*1024)throw new java.io.IOException();bytes.write(buffer,0,count);}
+                    byte[] encoded=bytes.toByteArray();android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();options.inJustDecodeBounds=true;
+                    android.graphics.BitmapFactory.decodeByteArray(encoded,0,encoded.length,options);
+                    if(options.outWidth<=0 || options.outHeight<=0 || options.outWidth>4096 || options.outHeight>4096)throw new java.io.IOException();
+                    options.inJustDecodeBounds=false;options.inSampleSize=Math.max(1,Math.max(options.outWidth,options.outHeight)/1536);
+                    android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(encoded,0,encoded.length,options);
+                    if(bitmap==null)throw new java.io.IOException();
+                    String value;
+                    try {
+                        int width=bitmap.getWidth(),height=bitmap.getHeight();int[] pixels=new int[width*height];bitmap.getPixels(pixels,0,width,0,0,width,height);
+                        com.google.zxing.RGBLuminanceSource source=new com.google.zxing.RGBLuminanceSource(width,height,pixels);
+                        value=new com.google.zxing.qrcode.QRCodeReader().decode(new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(source))).getText();
+                        LinkOffer.parse(value,System.currentTimeMillis());
+                    } finally {bitmap.recycle();}
+                    final String link=value;runOnUiThread(() -> {if(!isDestroyed())showLinkOffer(link);});
+                }catch(Exception invalid){runOnUiThread(() -> {if(!isDestroyed()){Toast.makeText(this,"No valid, unexpired Heimdall QR found. Check the device clock or generate a new QR.",Toast.LENGTH_LONG).show();if(browser==null)configure();}});}
+            },"Heimdall-QR-image").start();return;
+        }
         if (request == EXPORT_PACK) {
             String content = pendingPack; pendingPack = null;
             Uri selected = data == null ? null : data.getData();
@@ -263,5 +302,33 @@ public final class MainActivity extends Activity {
         callback.onReceiveValue(accepted ? new Uri[] { selected } : null);
         if (selected != null && !accepted) Toast.makeText(this, choosingPack ? "Choose a JSON appearance pack up to 1.1 MB" : "Choose a PNG, JPEG or WebP image up to 5 MiB", Toast.LENGTH_LONG).show();
         immersive();
+    }
+
+    private void chooseLinkSource() {
+        new AlertDialog.Builder(this).setTitle("Link from your PC")
+            .setItems(new String[]{"Scan with camera", "Choose QR image"},(dialog,which) -> {
+                try {
+                    if(which==0)startActivityForResult(new Intent(this,ScanActivity.class),SCAN_LINK);
+                    else startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),QR_IMAGE);
+                }catch(ActivityNotFoundException error){Toast.makeText(this,"No image picker is available",Toast.LENGTH_LONG).show();if(browser==null)configure();}
+            }).setNegativeButton("Cancel",(d,w) -> {if(browser==null)configure();}).setOnCancelListener(d -> {if(browser==null)configure();}).show();
+    }
+    private void showLinkOffer(String text) {
+        try {
+            LinkOffer offer=LinkOffer.parse(text,System.currentTimeMillis());
+            new AlertDialog.Builder(this).setTitle("Confirm PC link")
+                .setMessage("PC: "+offer.origin+"\nRequested access: "+("control".equals(offer.scope)?"READ AND WINDOWS CONTROLS":"READ-ONLY")
+                    +"\n\nOnly continue for a QR displayed by your own PC. Its CA must already be trusted. The dashboard will ask you to confirm pairing; Windows enforces the actual permission.")
+                .setPositiveButton("Continue",(d,w) -> {
+                    if(offer.expires<=System.currentTimeMillis()){Toast.makeText(this,"QR expired. Generate another on the PC.",Toast.LENGTH_LONG).show();if(browser==null)configure();return;}
+                    String previous=getPreferences(MODE_PRIVATE).getString("origin","");
+                    if(!previous.isEmpty() && !previous.equals(offer.origin)) {
+                        CookieManager.getInstance().removeAllCookies(null);CookieManager.getInstance().flush();android.webkit.WebStorage.getInstance().deleteAllData();
+                    }
+                    getPreferences(MODE_PRIVATE).edit().putString("origin",offer.origin).apply();
+                    if(browser!=null){browser.stopLoading();browser.destroy();}
+                    openDashboard(offer.origin,offer.fragment);
+                }).setNegativeButton("Cancel",(d,w) -> {if(browser==null)configure();}).setOnCancelListener(d -> {if(browser==null)configure();}).show();
+        }catch(Exception invalid){Toast.makeText(this,"Invalid or expired Heimdall QR. Generate a fresh one on the PC.",Toast.LENGTH_LONG).show();if(browser==null)configure();}
     }
 }

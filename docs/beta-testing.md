@@ -40,7 +40,7 @@ not results. Investigate failures before claiming broader support.
 ## Remaining onboarding engineering
 
 The companion groups setup and explains each step, but still requires a local
-CA and manual address. Native certificate pinning, authenticated device discovery
-and QR bootstrap are not implemented. They need protocol design, hostname/key
+CA and manual address. Native certificate pinning and authenticated device discovery
+are not implemented. QR linking now removes address/code typing while retaining certificate trust. They need protocol design, hostname/key
 rotation tests and adversarial validation before replacing certificate setup.
 Do not replace TLS verification with a trust-all certificate handler.

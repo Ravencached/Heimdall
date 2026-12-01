@@ -39,3 +39,5 @@ contains those assets and deployment-specific documentation.
 ## Generated frame artwork
 
 The metal, runic, neon and minimal PNG frames shipped under src/Heimdall.Web/public/frames are newly AI-generated artwork distributed under the project's MIT terms to the extent copyright applies. They are separate from the private supplied dashboard reference and video, which are excluded. No exclusivity is claimed for generated artwork.
+
+QR generation uses QRCoder 1.9.0 (MIT). Android QR decoding uses ZXing core 3.5.3 (Apache-2.0); no Google Play Services. See packaging/licenses/QRCoder.txt and ZXing.txt. The APK includes the decoder license.

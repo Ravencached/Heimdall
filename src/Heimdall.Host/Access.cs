@@ -38,7 +38,7 @@ sealed class Access
     public bool CanControl(HttpContext ctx) => GetDevice(ctx)?.Control == true;
     public bool HasCsrf(HttpContext ctx) => GetDevice(ctx) is { } device && Matches(device.Csrf, ctx.Request.Headers["X-Heimdall-CSRF"].ToString());
 
-    public IResult Pair(string? code, HttpContext ctx)
+    public IResult Pair(string? code, bool? requestedControl, HttpContext ctx)
     {
         if (!ctx.Request.IsHttps || code?.Length != 10 || !code.All(char.IsAsciiDigit))
             return Results.BadRequest(new { status = "failure", reason = "invalid_pairing" });
@@ -55,7 +55,9 @@ sealed class Access
             foreach (var key in devices.Where(p => p.Value.Expires <= DateTimeOffset.UtcNow).Select(p => p.Key).ToArray())
                 devices.Remove(key);
             var token = RandomToken();
-            var device = new Device(RandomToken(), pairing.Control, DateTimeOffset.UtcNow.AddDays(60));
+            // The PC's grant is an upper bound. A QR requesting read-only can
+            // never accidentally create a control session, even if its hint changed.
+            var device = new Device(RandomToken(), pairing.Control && requestedControl is not false, DateTimeOffset.UtcNow.AddDays(60));
             devices.Add(Hash(token), device);
             try { Save(); }
             catch { devices.Remove(Hash(token)); throw; }

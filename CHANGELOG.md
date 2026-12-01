@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.0-rc.4
+
+- Local QR linking from Windows Companion, Android camera/image decoding and browser confirmation.
+- Expiring one-use credentials in URL fragments; history cleanup and unused-code cancellation.
+- Server-enforced read-only ceiling, defensive revocation of broader grants and manual fallback.
+- QR encoding/decoding, native parser, browser, expiry, lifecycle and authorization checks.
+- Certificate trust remains required; physical camera decoding remains unverified.
+
 ## 1.0.0-rc.3
 
 - Unified five-page Windows Companion, guided connection steps and explicit update checks.

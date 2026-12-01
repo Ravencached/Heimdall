@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Package=(Join-Path (Split-Path $PSScriptRoot) 'runtime/releases/1.0.0-rc.3/package'))
+param([string]$Package=(Join-Path (Split-Path $PSScriptRoot) 'runtime/releases/1.0.0-rc.4/package'))
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $folder=Join-Path $root ('runtime/mapping-test-'+[Guid]::NewGuid().ToString('N'))

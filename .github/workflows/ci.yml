@@ -26,11 +26,15 @@ jobs:
       - run: dotnet build src/Heimdall.Collector -c Release
       - run: dotnet run --project tests/Heimdall.FrameChecks
       - run: dotnet run --project tests/Heimdall.ButtonChecks
+      - run: dotnet run --project tests/Heimdall.MacroChecks
+      - run: pwsh -NoProfile -File tests/Test-MacroDispatch.ps1
       - run: pwsh -NoProfile -File tests/Test-ScriptSyntax.ps1
       - name: Browser regressions
         shell: pwsh
         run: |
           dotnet publish src/Heimdall.Host -c Release -o runtime/ci-host
+          pwsh -NoProfile -File scripts/Edit-HeimdallDeck.ps1 -SmokeTest -TestSave -StateDirectory runtime/ci-deck -ValidatorPath runtime/ci-host/Heimdall.Host.exe
+          if ($LASTEXITCODE) { throw 'Deck editor failed' }
           New-Item -ItemType Directory runtime/ci-host/wwwroot -Force | Out-Null
           Copy-Item src/Heimdall.Web/dist/* runtime/ci-host/wwwroot -Recurse -Force
           pwsh -NoProfile -File tests/Test-Linking.ps1 -RendererPath runtime/ci-host/Heimdall.Host.exe
@@ -51,6 +55,8 @@ jobs:
             if ($LASTEXITCODE) { throw 'Clock failed' }
             node tests/visual.mjs
             if ($LASTEXITCODE) { throw 'Layout failed' }
+            node tests/macros.mjs
+            if ($LASTEXITCODE) { throw 'Macro deck failed' }
             node tests/buttons.mjs
             if ($LASTEXITCODE) { throw 'Buttons failed' }
             node tests/release-splash.mjs

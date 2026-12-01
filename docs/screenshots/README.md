@@ -52,3 +52,9 @@ The supplied private PNG/JPG/MP4 artwork is not used in these screenshots.
 ![Controls](layout-controls.png)
 
 ![Frame picker](frame-picker.png)
+
+### Macro deck (RC5 example)
+
+![Twelve-button macro deck](macro-deck.png)
+
+Illustrative twelve-button profile/progress fixture, rendered in the public theme. Actions were intercepted; no macros or shortcuts were assigned or executed on the live PC.

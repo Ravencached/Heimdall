@@ -17,7 +17,8 @@ sealed class Desktop(IConfiguration config, ILogger<Desktop> logger) : Backgroun
     {
         ("media", "previous" or "toggle" or "next") => true,
         ("audio", "down" or "up" or "mute") => true,
-        ("hdr", "toggle") => true,
+        ("hdr", "toggle" or "on" or "off") => true,
+        ("audio-set", var value) => int.TryParse(value, out int volume) && volume is >= 0 and <= 100,
         _ => false
     };
 
@@ -31,7 +32,7 @@ sealed class Desktop(IConfiguration config, ILogger<Desktop> logger) : Backgroun
         while (await timer.WaitForNextTickAsync(token));
     }
 
-    public async Task<DesktopReply> Command(string category, string action, CancellationToken token)
+    public async Task<DesktopReply> Command(string category, string action, CancellationToken token, string? profile = null)
     {
         await serial.WaitAsync(token);
         try
@@ -44,7 +45,7 @@ sealed class Desktop(IConfiguration config, ILogger<Desktop> logger) : Backgroun
             await pipe.ConnectAsync(400, ct);
             using var writer = new StreamWriter(pipe, leaveOpen: true);
             using var reader = new StreamReader(pipe, leaveOpen: true);
-            await writer.WriteLineAsync(JsonSerializer.Serialize(new { category, action }, Json).AsMemory(), ct);
+            await writer.WriteLineAsync(JsonSerializer.Serialize(new { category, action, profile }, Json).AsMemory(), ct);
             await writer.FlushAsync(ct);
             string? line = await reader.ReadLineAsync(ct);
             var reply = line is null ? null : JsonSerializer.Deserialize<DesktopReply>(line, Json);

@@ -33,9 +33,9 @@ If credential storage requires an unknown PIN, stop and repair the Android setup
 Heimdall does not require rooting, TWRP or disabling certificate validation.
 
 Settings changes layout, theme/frame, header, node, timezone, clock delay and splash. Appearance packs import/export only the look and layout. Settings > Connection health explains current freshness and permissions and offers Reconnect.
-Windows Start > Heimdall System Buttons assigns up to four system controls.
+Windows Start > Heimdall System Buttons opens the profile/macro editor: eight profiles, twelve buttons each, with four Overview quick actions. Use Controls layout for the full deck.
 Choose labels, icons, built-in actions, shortcuts or local .exe launches. Changes
-appear on paired displays automatically. See docs/buttons.md for details.
+appear on paired displays automatically. See docs/macros.md for sequencing, cancellation, import review and rollback details.
 The release splash is an original code-drawn animation, not the private video.
 The clock/animation reduce static content but cannot guarantee protection from burn-in.
 

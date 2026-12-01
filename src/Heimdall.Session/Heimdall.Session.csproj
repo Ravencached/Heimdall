@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../Shared/DesktopContract.cs" Link="DesktopContract.cs" />
     <Compile Include="../Shared/SystemButtons.cs" Link="SystemButtons.cs" />
+    <Compile Include="../Shared/MacroRunner.cs" Link="MacroRunner.cs" />
   </ItemGroup>
 </Project>

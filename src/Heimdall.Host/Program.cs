@@ -92,9 +92,11 @@ read.MapGet("/capabilities", (Telemetry t, GameCapture game, Desktop desktop, Ht
     game = game.Current.Status,
     desktop = desktop.Current.Status,
     control = access.CanControl(ctx),
-    buttons = ButtonCatalog.Load(buttonsFile).Public
+    buttons = ButtonCatalog.Load(buttonsFile).Public,
+    profiles = ButtonCatalog.Load(buttonsFile).PublicProfiles,
+    defaultProfile = ButtonCatalog.Load(buttonsFile).DefaultProfile
 });
-read.MapGet("/buttons", () => { var catalog = ButtonCatalog.Load(buttonsFile); return new { buttons = catalog.Public, error = catalog.Error }; });
+read.MapGet("/buttons", () => { var catalog = ButtonCatalog.Load(buttonsFile); return new { buttons = catalog.Public, profiles = catalog.PublicProfiles, defaultProfile = catalog.DefaultProfile, error = catalog.Error }; });
 read.MapGet("/sensors", (Telemetry t) => new { inventory = t.Inventory, mappings = t.Latest.Metrics });
 read.MapGet("/telemetry", (Telemetry t) => t.Latest);
 read.MapGet("/game", (GameCapture g) => g.Current);
@@ -115,7 +117,7 @@ read.MapGet("/telemetry/stream", async (HttpContext ctx, Telemetry t, GameCaptur
     {
         if (!access.CanRead(ctx)) break;
         var catalog = ButtonCatalog.Load(buttonsFile);
-        string data = JsonSerializer.Serialize(new { sentAt = DateTimeOffset.UtcNow, telemetry = t.Latest, game = g.Current, desktop = d.Current, buttons = catalog.Public, buttonsError = catalog.Error }, json);
+        string data = JsonSerializer.Serialize(new { sentAt = DateTimeOffset.UtcNow, telemetry = t.Latest, game = g.Current, desktop = d.Current, buttons = catalog.Public, profiles = catalog.PublicProfiles, defaultProfile = catalog.DefaultProfile, buttonsError = catalog.Error }, json);
         await ctx.Response.WriteAsync($"data: {data}\n\n", cancel);
         await ctx.Response.Body.FlushAsync(cancel);
     } while (await timer.WaitForNextTickAsync(cancel));
@@ -124,12 +126,16 @@ api.MapPost("/actions/{category}", async (string category, ActionRequest payload
 {
     if (!access.CanControl(context) || !access.HasCsrf(context)) return Results.StatusCode(403);
     if (category == "button") {
-        var configured = ButtonCatalog.Load(buttonsFile).Buttons.FirstOrDefault(b => b.Id == payload.Action);
+        var configured = ButtonCatalog.Load(buttonsFile).Find(payload.Profile, payload.Action);
         if (configured is null || configured.Builtin == "clock") return Results.BadRequest(new { status = "failure", reason = "invalid_button" });
+        if ((payload.Profile is not null || configured.Kind == "macro" || configured.Builtin is "hdr-on" or "hdr-off" or "volume-set") && desktop.Current.ButtonProtocol < 2)
+            return Results.Conflict(new { status = "failure", reason = "desktop_helper_update_required" });
+    } else if (category == "macro") {
+        if (payload.Action is null || !System.Text.RegularExpressions.Regex.IsMatch(payload.Action, "^[a-f0-9]{32}$")) return Results.BadRequest();
     } else if (!Desktop.IsAllowed(category, payload.Action)) return Results.BadRequest(new { status = "failure", reason = "invalid_action" });
-    return Results.Ok(await desktop.Command(category, payload.Action!, context.RequestAborted));
+    return Results.Ok(await desktop.Command(category, payload.Action!, context.RequestAborted, payload.Profile));
 }).RequireRateLimiting("actions");
 app.Run();
 
 record PairRequest(string? Code, bool? RequestedControl = null);
-record ActionRequest(string? Action);
+record ActionRequest(string? Action, string? Profile = null);

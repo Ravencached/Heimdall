@@ -1,5 +1,11 @@
 # System buttons
 
+RC5 adds a [profile and macro deck editor](macros.md): up to eight profiles, twelve
+buttons per profile, four Overview quick actions, multi-step macros, colors,
+progress and cancellation. The new editor replaces the normal four-position UI;
+the legacy array format below remains supported. Use the macro guide for current
+setup, sharing and downgrade instructions.
+
 Open **Heimdall System Buttons** from Windows Start, or **Heimdall Setup → System
 buttons**. Development installations can run
 `pwsh -File scripts/Edit-HeimdallButtons.ps1` from the project root.

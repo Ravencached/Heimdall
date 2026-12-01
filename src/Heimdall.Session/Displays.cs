@@ -25,12 +25,13 @@ static class Displays
 
     static string Error(int code) => code == 5 ? "console_display_access_unavailable" : "display_query_error_" + code;
 
-    public static (bool Accepted, bool Enabled, string Reason) SetHdr(DisplayState[] before)
+    public static (bool Accepted, bool Enabled, string Reason) SetHdr(DisplayState[] before, bool? requested = null)
     {
         var capable = before.Where(d => d.HdrSupported == true).ToArray();
         if (capable.Length == 0) return (false, false, "no_hdr_capable_display");
         if (capable.Any(d => d.HdrEnabled is null)) return (false, false, "hdr_state_unknown");
-        bool enabled = !capable.Any(d => d.HdrEnabled == true);
+        bool enabled = requested ?? !capable.Any(d => d.HdrEnabled == true);
+        if (capable.All(d => d.HdrEnabled == enabled)) return (true, enabled, "");
         int sizes = GetDisplayConfigBufferSizes(2, out uint count, out uint modes);
         if (sizes != 0) return (false, enabled, Error(sizes));
         var paths = new DisplayPath[count];

@@ -10,10 +10,11 @@ export interface Preferences {
   splash: boolean;
   theme: ThemeSettings;
   layout: Layout;
+  profile: string;
 }
 
 export const preferenceDefaults: Preferences = {
-  title: '', node: '', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', idleMinutes: 5, splash: true, theme: defaultTheme, layout: 'overview'
+  title: '', node: '', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', idleMinutes: 5, splash: true, theme: defaultTheme, layout: 'overview', profile: ''
 };
 const key = 'heimdall.preferences.v1';
 
@@ -22,6 +23,7 @@ export function loadPreferences(): Preferences {
     const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
     try { saved.theme = validateTheme(saved.theme ?? defaultTheme); } catch { saved.theme = defaultTheme; }
     try { saved.layout = validateLayout(saved.layout ?? 'overview'); } catch { saved.layout = 'overview'; }
+    if (typeof saved.profile !== 'string' || saved.profile !== '' && !/^[a-z][a-z0-9-]{0,31}$/.test(saved.profile)) saved.profile = '';
     return validatePreferences({ ...preferenceDefaults, ...saved });
   } catch { return { ...preferenceDefaults }; }
 }
@@ -30,7 +32,7 @@ function validatePreferences(value: Preferences): Preferences {
   if (typeof value.title !== 'string' || typeof value.node !== 'string' || typeof value.timeZone !== 'string'
     || value.title.trim().length > 48 || value.node.trim().length > 20
     || !Number.isInteger(value.idleMinutes) || value.idleMinutes < 0 || value.idleMinutes > 120
-    || typeof value.splash !== 'boolean') throw new Error('Check the name lengths and choose an idle delay from 0 to 120 minutes.');
+    || typeof value.splash !== 'boolean' || typeof value.profile !== 'string' || value.profile !== '' && !/^[a-z][a-z0-9-]{0,31}$/.test(value.profile)) throw new Error('Check the name lengths, profile and idle delay.');
   try { new Intl.DateTimeFormat('en', { timeZone: value.timeZone }).format(); }
   catch { throw new Error('Enter a valid timezone, such as America/New_York or Europe/London.'); }
   return { ...value, title: value.title.trim(), node: value.node.trim(), theme: validateTheme(value.theme), layout: validateLayout(value.layout) };

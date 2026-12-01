@@ -1,6 +1,6 @@
 # v1 candidate acceptance
 
-Candidate: **1.0.0-rc.4**, prepared December 1, 2026. Not a public stable release.
+Candidate: **1.0.0-rc.5**, prepared December 1, 2026. Not a public stable release.
 Unchanged release infrastructure retains the prior candidate's results below;
 appearance packs, layouts and companion changes have additional checks below.
 
@@ -32,6 +32,10 @@ appearance packs, layouts and companion changes have additional checks below.
 | Connection health | Live status and reconnect action passed browser checks; unreachable reasons remain explicitly uncertain |
 | QR linking | PNG/ZXing round trip, strict native parser, browser fragment cleanup/confirmation/expiry, Windows cancellation/cleanup and real Fire HD 8 image linking passed. Physical camera decoding unverified |
 | QR access cap | Read-only requests cap server grants; unexpected broader legacy-host grants are revoked in the browser |
+| Macro runner | Policy, profiles/redaction, sequencing, duplicate starts, failure/unknown handling, cancellation and configuration removal passed |
+| Real helper macros | Isolated marker application launch, literal args, profile isolation, progress, cancellation and failure stop passed; no keyboard/HDR/volume changes invoked |
+| Deck UI/editor | Four quick actions and twelve buttons at all three sizes, per-display profile persistence, ID/profile-only requests, cancellation and helper-version gating passed; editor smoke/save round trip passed |
+| Custom target actions | App-specific shortcuts and explicit HDR/volume operations still need observation in the user's chosen targets/hardware |
 | Fresh Windows VM/account | Unverified; isolated directory test does not satisfy this gate |
 | Other GPU/device combinations | Unverified |
 | Windows Authenticode signing | Original installer unsigned; separate Ravencache self-signed variant prepared with explicit untrusted status; see release SIGNING.json |

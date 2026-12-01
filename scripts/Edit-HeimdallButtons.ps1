@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param([switch]$SmokeTest,[switch]$TestSave,[string]$StateDirectory=(Join-Path $env:LOCALAPPDATA 'Heimdall'),[string]$ValidatorPath)
+if(-not $SmokeTest){& "$PSScriptRoot/Edit-HeimdallDeck.ps1" -StateDirectory $StateDirectory -ValidatorPath $ValidatorPath;return}
 . "$PSScriptRoot/Release.Common.ps1"
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing

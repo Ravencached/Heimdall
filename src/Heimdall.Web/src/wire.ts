@@ -31,6 +31,8 @@ export interface Game {
 }
 export interface Display { id: string; name: string; hdrSupported: boolean | null; hdrEnabled: boolean | null }
 export interface Desktop {
+  buttonProtocol?: number;
+  macro?: { id: string; button: string; profile: string | null; status: string; step: number; total: number; reason: string | null; updatedAt: string } | null;
   sessionId?: number;
   remoteSession?: boolean;
   reason?: string;
@@ -47,7 +49,8 @@ export interface Desktop {
   canToggle: boolean;
   canNext: boolean;
 }
-export interface SystemButton { id: string; label: string; icon: string; kind: string; builtin: string | null }
-export interface Snapshot { sentAt: string; telemetry: Telemetry; game: Game; desktop: Desktop; buttons?: SystemButton[]; buttonsError?: string | null }
+export interface SystemButton { id: string; label: string; icon: string; kind: string; builtin: string | null; quick?: boolean; color?: string | null }
+export interface ButtonProfile { id: string; name: string; buttons: SystemButton[] }
+export interface Snapshot { sentAt: string; telemetry: Telemetry; game: Game; desktop: Desktop; buttons?: SystemButton[]; profiles?: ButtonProfile[]; defaultProfile?: string; buttonsError?: string | null }
 export interface Session { paired: boolean; control: boolean; csrf: string | null }
 export interface ActionReply { status: 'success' | 'failure' | 'unknown'; reason: string | null; state: Desktop | null }

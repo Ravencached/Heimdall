@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.0-rc.5
+
+- Eight named profiles, twelve-button Controls deck and four Overview quick actions.
+- Sequential macros with delays, shortcuts, app launches and explicit HDR/volume actions.
+- Progress/cancellation, duplicate protection, failure/unknown stopping and helper-version gating.
+- Windows profile/step editor, testing, accent colors, backups and reviewed deck import/export.
+- Legacy assignments remain supported; restore legacy backups before downgrading schema-2 decks.
+
 ## 1.0.0-rc.4
 
 - Local QR linking from Windows Companion, Android camera/image decoding and browser confirmation.

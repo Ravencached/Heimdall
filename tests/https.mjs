@@ -50,6 +50,8 @@ const withCsrf = { ...auth, 'X-Heimdall-CSRF': session.csrf };
 assert.equal((await call(action, 'POST', { action: 'invalid' }, { ...withCsrf, Origin: 'https://untrusted.test' })).status, 403);
 assert.equal((await call(action, 'POST', { action: 'invalid' }, withCsrf)).status, shouldControl ? 400 : 403);
 assert.equal((await call(api + '/actions/button', 'POST', { action: 'not-configured' }, withCsrf)).status, shouldControl ? 400 : 403);
+assert.equal((await call(api + '/actions/button', 'POST', { action: 'hdr', profile: 'not-configured' }, withCsrf)).status, shouldControl ? 400 : 403);
+if (!shouldControl) assert.equal((await call(api + '/actions/macro', 'POST', { action: 'a'.repeat(32) }, withCsrf)).status, 403);
 const buttons = await call(api + '/buttons', 'GET', undefined, auth);
 assert.equal(buttons.status, 200);
 assert.ok(Array.isArray(JSON.parse(buttons.body).buttons));

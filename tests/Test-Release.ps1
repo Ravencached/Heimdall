@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Package=(Join-Path (Split-Path $PSScriptRoot) 'runtime/releases/1.0.0-rc.4/package'))
+param([string]$Package=(Join-Path (Split-Path $PSScriptRoot) 'runtime/releases/1.0.0-rc.5/package'))
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 & "$PSScriptRoot/Test-ScriptSyntax.ps1"
@@ -53,6 +53,8 @@ try {
         $env:HEIMDALL_TEST_CONTROL=$control.ToString().ToLowerInvariant()
         node "$PSScriptRoot/https.mjs"
         if ($LASTEXITCODE) { throw 'Isolated HTTPS authorization test failed.' }
+        # Separate scenarios retain the production action-rate limit.
+        Start-Sleep -Seconds 11
     }
     $destination=Join-Path $probe 'diagnostics.json'
     $env:HEIMDALL_TEST_CODE=& "$package/scripts/New-HeimdallPairing.ps1"

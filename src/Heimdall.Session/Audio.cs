@@ -21,6 +21,11 @@ static class Audio
         Check(endpoint.SetMasterVolumeLevelScalar(requested / 100f, ref context));
         return Math.Abs(Percent(endpoint) - requested) <= 1;
     });
+    public static bool SetVolume(int value) => WithEndpoint(endpoint => {
+        var context = Guid.Empty;
+        Check(endpoint.SetMasterVolumeLevelScalar(Math.Clamp(value, 0, 100) / 100f, ref context));
+        return Math.Abs(Percent(endpoint) - value) <= 1;
+    });
 
     static int Percent(IAudioEndpointVolume endpoint)
     {

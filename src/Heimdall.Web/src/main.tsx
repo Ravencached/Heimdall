@@ -288,7 +288,7 @@ function App() {
     try {
       const result = await fetch(base + '/actions/' + category, { method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Heimdall-CSRF': session.csrf },
-        body: JSON.stringify({ action }), signal: abort.signal });
+        body: JSON.stringify({ action, ...(category === 'button' && activeProfile ? { profile: activeProfile } : {}) }), signal: abort.signal });
       if (!result.ok) {
         if (result.status === 403) void refreshSession();
         setActionMessage(result.status === 429 ? 'Too many requests. Wait a few seconds.' : label + ' failed');
@@ -321,13 +321,25 @@ function App() {
   const hdr = !hdrDisplays?.length ? (desktop?.displays?.length && desktop.displays.every(d => d.hdrSupported === false) ? 'Unsupported' : 'State unknown')
     : hdrDisplays.some(d => d.hdrEnabled === null) ? 'State unknown'
       : hdrDisplays.every(d => d.hdrEnabled) ? 'ON' : hdrDisplays.every(d => !d.hdrEnabled) ? 'OFF' : 'Mixed';
-  const control = !!session?.control && !!desktop && !busy;
-  const systemButtons = snapshot?.buttons ?? initialButtons;
+  const macro = desktop?.macro;
+  const macroRunning = macro?.status === 'running' || macro?.status === 'cancelling';
+  const control = !!session?.control && !!desktop && !busy && !macroRunning;
+  const profiles = snapshot?.profiles ?? [];
+  const selectedProfile = profiles.find(p => p.id === preferences.profile) ?? profiles.find(p => p.id === snapshot?.defaultProfile) ?? profiles[0];
+  const activeProfile = selectedProfile?.id;
+  const deckButtons = selectedProfile?.buttons ?? snapshot?.buttons ?? initialButtons;
+  const systemButtons = preferences.layout === 'controls' ? deckButtons : deckButtons.filter(b => b.quick !== false).slice(0, 4);
+  function selectProfile(profile: string) {
+    const next = { ...preferences, profile };
+    try { localStorage.setItem('heimdall.preferences.v1', JSON.stringify(next)); setPreferences(next); }
+    catch { setActionMessage('Could not save the selected profile on this display'); }
+  }
   function buttonDisabled(button: SystemButton) {
     if (button.builtin === 'clock') return false;
+    if (activeProfile && desktop?.buttonProtocol !== 2) return true;
     if (!control) return true;
     switch (button.builtin) {
-      case 'hdr': return hdr === 'Unsupported' || hdr === 'State unknown';
+      case 'hdr': case 'hdr-on': case 'hdr-off': return hdr === 'Unsupported' || hdr === 'State unknown';
       case 'previous': return !desktop?.canPrevious;
       case 'play-pause': return !desktop?.canToggle;
       case 'next': return !desktop?.canNext;
@@ -338,20 +350,20 @@ function App() {
   }
 
   useEffect(() => {
-    if (!preferences.splash || settingsOpen || !session?.paired || !connected || splash || busy || game?.status === 'live'
+    if (!preferences.splash || settingsOpen || !session?.paired || !connected || splash || busy || macroRunning || game?.status === 'live'
       || document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const shown = lastSplash.current;
     if (shown !== null && (now - shown < 60 * 60 * 1000 || now - lastInteraction.current < 60 * 1000)) return;
     lastSplash.current = now;
     setSplash(true);
-  }, [session?.paired, connected, splash, busy, game?.status, now, preferences.splash, settingsOpen]);
+  }, [session?.paired, connected, splash, busy, macroRunning, game?.status, now, preferences.splash, settingsOpen]);
 
   function dismissSplash() {
     lastInteraction.current = Date.now();
     setSplash(false);
   }
 
-  const stable = !!session?.paired && !!data && !busy && !settingsOpen && game?.status === 'inactive';
+  const stable = !!session?.paired && !!data && !busy && !macroRunning && !settingsOpen && game?.status === 'inactive';
   useEffect(() => {
     if (!session?.paired) {
       stableSince.current = null;
@@ -455,16 +467,23 @@ function App() {
         </section>
         <section class="panel control-panel">
           <Heading icon="settings">SYSTEM CONTROLS</Heading>
-          <div class="system-buttons" style={{ gridTemplateColumns: `repeat(${Math.max(1, systemButtons.length)}, minmax(0, 1fr))` }}>
+          {profiles.length > 1 && <label class="profile-picker">Profile <select aria-label="Button profile" value={activeProfile} onChange={e => selectProfile(e.currentTarget.value)}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+          <div class={'system-buttons' + (preferences.layout === 'controls' ? ' macro-deck' : '')} style={preferences.layout === 'controls' ? { '--deck-columns': String(Math.max(1, Math.min(4, systemButtons.length))) } : { gridTemplateColumns: `repeat(${Math.max(1, systemButtons.length)}, minmax(0, 1fr))` }}>
             {systemButtons.map(button => <button key={button.id} aria-label={button.label}
               class={'control' + (button.builtin === 'hdr' ? ' hdr' + (hdr === 'ON' ? ' active' : '') : '')}
               disabled={buttonDisabled(button)} title={button.label}
+              style={button.color && /^#[0-9a-f]{6}$/i.test(button.color) ? { borderColor: button.color } : {}}
               onClick={() => button.builtin === 'clock' ? setClockMode('manual') : void act('button', button.id, button.label)}>
               <span><Icon name={button.icon as IconName} />{button.label}</span>
               {button.builtin === 'hdr' && <b>{hdr}</b>}
             </button>)}
           </div>
-          <div class="control-caption" role="status">{snapshot?.buttonsError ? 'Button configuration invalid — check Windows Setup' : actionMessage || desktop?.reason?.replace(/_/g, ' ') || (!session.control ? 'Read-only session' : '')}</div>
+          {!systemButtons.length && <p>No Overview quick actions assigned. Choose the Controls layout to see this profile's deck.</p>}
+          {macro && <div class="macro-progress" role="status">
+            <span>Macro {macro.status}: step {macro.step}/{macro.total}{macro.reason ? ' · ' + macro.reason.replace(/_/g, ' ') : ''}</span>
+            {macroRunning && session?.control && <button class="control" disabled={busy || macro.status === 'cancelling'} onClick={() => void act('macro', macro.id, 'Cancel macro')}>Cancel macro</button>}
+          </div>}
+          <div class="control-caption" role="status">{snapshot?.buttonsError ? 'Button configuration invalid — check Windows Setup' : activeProfile && desktop && desktop.buttonProtocol !== 2 ? 'Update the Windows desktop helper to use profiles' : actionMessage || desktop?.reason?.replace(/_/g, ' ') || (!session.control ? 'Read-only session' : '')}</div>
         </section>
       </div>
     </>}

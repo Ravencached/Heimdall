@@ -41,12 +41,15 @@ while (true)
             if (File.Exists(log) && new FileInfo(log).Length > 1_000_000) File.Move(log, log + ".previous", true);
             File.AppendAllText(log, $"{DateTimeOffset.Now:O} Session helper recovered from {ex}{Environment.NewLine}");
         } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        controls.StopMacro();
         controls = new Controls(step, buttonsFile);
     }
 }
 
 sealed class Controls(int step, string buttonsFile)
 {
+    readonly MacroRunner macros = new();
+    public void StopMacro() { if (macros.Current is { } run) macros.Cancel(run.Id); }
     GlobalSystemMediaTransportControlsSessionManager? manager;
     DateTimeOffset nextMediaRequest;
     string? track, artist, metadataApp;
@@ -101,19 +104,29 @@ sealed class Controls(int step, string buttonsFile)
         return new("live", DateTimeOffset.UtcNow, track, artist, app, playback, audio?.Volume, audio?.Muted, displays,
             foreground?.Pid, foreground?.Image, foreground?.Started, available?.IsPreviousEnabled == true,
             available?.IsPlayPauseToggleEnabled == true, available?.IsNextEnabled == true,
-            Process.GetCurrentProcess().SessionId, Input.IsRemote, Displays.LastError);
+            Process.GetCurrentProcess().SessionId, Input.IsRemote, Displays.LastError, macros.Current, 2);
     }
 
-    public async Task<DesktopReply> Handle(DesktopRequest request, CancellationToken token)
+    public async Task<DesktopReply> Handle(DesktopRequest request, CancellationToken token, bool macroStep = false, SystemButton? virtualButton = null)
     {
         if (request is ("state", "read")) return new("success", null, await State(token));
+        if (request.Category == "macro" && request.Action is { Length: 32 }) return new(macros.Cancel(request.Action) ? "success" : "failure", "macro_cancel_requested_or_not_running", null);
+        if (macros.Running && !macroStep) return new("failure", "macro_already_running", null);
         if (request.Category == "button") {
             var catalog = ButtonCatalog.Load(buttonsFile);
-            var button = catalog.Buttons.FirstOrDefault(b => b.Id == request.Action);
+            var button = virtualButton ?? catalog.Find(request.Profile, request.Action);
             if (button is null) return new("failure", catalog.Error ?? "button_not_configured", await State(token));
+            if (button.Kind == "macro") {
+                var fingerprint = JsonSerializer.Serialize(button);
+                bool started = macros.Start(button, request.Profile, (s, ct) => Handle(new("button", "step"), ct, true,
+                    new("step", "Step", "keyboard", s.Kind, s.Builtin, s.Shortcut, s.Executable, s.Arguments, Value: s.Value)),
+                    () => JsonSerializer.Serialize(ButtonCatalog.Load(buttonsFile).Find(request.Profile, button.Id)) == fingerprint);
+                return new(started ? "success" : "failure", started ? "macro_started" : "macro_already_running", await State(token));
+            }
             if (button.Kind == "builtin") {
                 request = button.Builtin switch {
                     "hdr" => new("hdr", "toggle"), "volume-up" => new("audio", "up"), "volume-down" => new("audio", "down"),
+                    "hdr-on" => new("hdr", "on"), "hdr-off" => new("hdr", "off"), "volume-set" => new("audio-set", button.Value!.Value.ToString(CultureInfo.InvariantCulture)),
                     "mute" => new("audio", "mute"), "previous" => new("media", "previous"), "next" => new("media", "next"),
                     "play-pause" => new("media", "toggle"), _ => new("invalid", "invalid")
                 };
@@ -159,12 +172,15 @@ sealed class Controls(int step, string buttonsFile)
                     (status, reason) = Audio.Change(request.Action, step)
                         ? ("success", "") : ("unknown", "audio_state_could_not_be_verified");
                     break;
-                case ("hdr", "toggle"):
+                case ("audio-set", var value) when int.TryParse(value, out int volume) && volume is >= 0 and <= 100:
+                    (status, reason) = Audio.SetVolume(volume) ? ("success", "") : ("unknown", "volume_not_verified");
+                    break;
+                case ("hdr", "toggle" or "on" or "off"):
                     var before = Displays.Query();
                     if (before is null) { reason = Displays.LastError ?? "hdr_state_unknown"; break; }
                     if (before is { Length: > 0 } && before.All(d => d.HdrSupported == false))
                     { reason = "no_hdr_capable_display"; break; }
-                    var change = Displays.SetHdr(before);
+                    var change = Displays.SetHdr(before, request.Action == "toggle" ? null : request.Action == "on");
                     if (!change.Accepted) { reason = change.Reason; break; }
                     (status, reason) = await ObserveHdr(before, change.Enabled, token);
                     break;

@@ -1,0 +1,48 @@
+name: F-Droid integration
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  fdroid-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: zxing/zxing
+          ref: f0f1a94439db0300ff0c4618f4e0a41aa630aeac
+          path: runtime/zxing
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build unsigned APK twice from Java sources
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          python3 scripts/build_android_unsigned.py --sdk "$ANDROID_HOME" --zxing-source runtime/zxing
+          python3 scripts/build_android_unsigned.py --sdk "$ANDROID_HOME" --zxing-source runtime/zxing --output runtime/android/repeat.apk
+          cmp runtime/android/Heimdall-unsigned.apk runtime/android/repeat.apk
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 runtime/android/Heimdall-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging runtime/android/Heimdall-unsigned.apk
+      - name: Validate draft F-Droid metadata
+        shell: bash
+        run: |
+          python3 -m venv runtime/fdroid-venv
+          runtime/fdroid-venv/bin/pip install fdroidserver==2.4.6
+          mkdir -p runtime/fdroid-check/metadata runtime/fdroid-check/srclibs
+          cp packaging/fdroid/local.heimdall.kiosk.yml runtime/fdroid-check/metadata/
+          cp packaging/fdroid/srclibs/HeimdallZXing.yml runtime/fdroid-check/srclibs/
+          cd runtime/fdroid-check
+          mkdir -p config
+          curl --fail --location 'https://gitlab.com/fdroid/fdroiddata/-/raw/0a3190ad6face2de785d752b067b98443c8f122e/config/categories.yml' -o config/categories.yml
+          ../fdroid-venv/bin/python -c "from ruamel.yaml import YAML; y=YAML(); categories=y.load(open('config/categories.yml')); y.dump({'categories':list(categories)},open('config.yml','w'))"
+          ../fdroid-venv/bin/fdroid lint local.heimdall.kiosk
+      - name: Exercise F-Droid recipe and source scanner
+        shell: bash
+        run: |
+          cd runtime/fdroid-check
+          ../fdroid-venv/bin/python -c "from ruamel.yaml import YAML; p='metadata/local.heimdall.kiosk.yml'; y=YAML(); d=y.load(open(p)); d['Builds'][0].pop('disable'); y.dump(d,open(p,'w'))"
+          ../fdroid-venv/bin/fdroid build --verbose local.heimdall.kiosk:7
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 unsigned/local.heimdall.kiosk_7.apk

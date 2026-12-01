@@ -1,7 +1,7 @@
 {
-  "applicationBaseRevision": "ed40a2ef35de54dc5a0c089561f542f8888705b1",
-  "notes": "Public RC4 source: local QR linking, Android camera/image decoding, explicit confirmation and read-only permission ceiling. Existing certificate trust remains required.",
-  "theme": "raster-frames",
+  "applicationBaseRevision": "8275e72f824327abe9232c8b11b12c836b94d59e",
+  "notes": "Public RC5 source: profile/deck editor, sequential macros, progress/cancellation and helper-protocol gating. Existing assignments retained.",
   "schemaVersion": 1,
-  "version": "1.0.0-rc.4"
+  "version": "1.0.0-rc.5",
+  "theme": "raster-frames"
 }

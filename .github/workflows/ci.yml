@@ -112,4 +112,6 @@ jobs:
           cp packaging/fdroid/local.heimdall.kiosk.yml runtime/fdroid-check/metadata/
           cp packaging/fdroid/srclibs/HeimdallZXing.yml runtime/fdroid-check/srclibs/
           cd runtime/fdroid-check
+          mkdir -p config
+          curl --fail --location 'https://gitlab.com/fdroid/fdroiddata/-/raw/0a3190ad6face2de785d752b067b98443c8f122e/config/categories.yml' -o config/categories.yml
           ../fdroid-venv/bin/fdroid lint local.heimdall.kiosk

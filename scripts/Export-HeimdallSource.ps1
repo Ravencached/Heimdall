@@ -6,16 +6,16 @@ if(-not $Destination){$Destination=Join-Path $root "runtime/releases/$Version/so
 $destination=[IO.Path]::GetFullPath($Destination)
 if (Test-Path -LiteralPath $destination) { throw 'Source export directory already exists.' }
 New-Item -ItemType Directory -Force $destination | Out-Null
-$scripts=@('Build-HeimdallRelease.ps1','Build-HeimdallAndroid.ps1','Initialize-HeimdallAndroidStoreTools.ps1','Prepare-HeimdallStoreAssets.mjs','Build-HeimdallTour.ps1','Export-HeimdallSource.ps1','Capture-HeimdallRelease.mjs','Sign-HeimdallInstaller.ps1','Sign-HeimdallChecksums.ps1','Release.Common.ps1','Manage-Heimdall.ps1','Configure-Heimdall.ps1','Heimdall-Setup.ps1','Show-HeimdallLink.ps1','Edit-HeimdallButtons.ps1','Edit-HeimdallDeck.ps1','Initialize-Heimdall.ps1','Set-HeimdallFirewall.ps1','New-HeimdallPairing.ps1','Export-HeimdallDiagnostics.ps1')
+$scripts=@('Build-HeimdallRelease.ps1','Build-HeimdallAndroid.ps1','Initialize-HeimdallAndroidStoreTools.ps1','Prepare-HeimdallStoreAssets.mjs','build_android_unsigned.py','Build-HeimdallTour.ps1','Export-HeimdallSource.ps1','Capture-HeimdallRelease.mjs','Sign-HeimdallInstaller.ps1','Sign-HeimdallChecksums.ps1','Release.Common.ps1','Manage-Heimdall.ps1','Configure-Heimdall.ps1','Heimdall-Setup.ps1','Show-HeimdallLink.ps1','Edit-HeimdallButtons.ps1','Edit-HeimdallDeck.ps1','Initialize-Heimdall.ps1','Set-HeimdallFirewall.ps1','New-HeimdallPairing.ps1','Export-HeimdallDiagnostics.ps1')
 $files=@('LICENSE','SECURITY.md','CHANGELOG.md','THIRD-PARTY-NOTICES.md','Directory.Build.props','.gitignore','src/Heimdall.Web/package.json','src/Heimdall.Web/package-lock.json')
-foreach ($folder in 'src','packaging','tests','.github') {
+foreach ($folder in 'src','packaging','tests','.github','fastlane') {
     $files += Get-ChildItem -LiteralPath (Join-Path $root $folder) -Recurse -File |
         Where-Object { $_.FullName -notmatch '[\\/](bin|obj|node_modules|dist|public)[\\/]' -and $_.Name -ne 'Observe-Desktop.mjs' } |
         ForEach-Object { [IO.Path]::GetRelativePath($root,$_.FullName) }
 }
 $files += Get-ChildItem -LiteralPath "$root/src/Heimdall.Web/public/frames" -File | ForEach-Object { [IO.Path]::GetRelativePath($root,$_.FullName) }
 $files += $scripts | ForEach-Object { "scripts/$_" }
-$files += 'scripts/Test-HeimdallSignature.ps1','docs/privacy.md','docs/google-play.md','docs/android-validation.md'
+$files += 'scripts/Test-HeimdallSignature.ps1','docs/privacy.md','docs/google-play.md','docs/android-validation.md','docs/f-droid.md'
 $files += 'scripts/Test-HeimdallPublicSource.ps1'
 foreach($extra in 'SOURCE_SNAPSHOT.json','CONTRIBUTING.md'){
     if(Test-Path -LiteralPath (Join-Path $root $extra)){$files+=$extra}

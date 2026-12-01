@@ -1,0 +1,42 @@
+Categories:
+  - System
+License: MIT
+AuthorName: Ravencache
+AuthorEmail: Dev@ravencache.dev
+WebSite: https://github.com/Ravencached/Heimdall
+SourceCode: https://github.com/Ravencached/Heimdall
+IssueTracker: https://github.com/Ravencached/Heimdall/issues
+Donate: https://ko-fi.com/ravencache
+Name: Heimdall
+Summary: A companion dashboard and control deck for your Windows PC
+Description: |-
+  Turn an Android phone or tablet into a dashboard for your own Windows PC.
+  View hardware readings and supported game telemetry, control media and HDR,
+  and use customizable button profiles, macros, themes and a clock.
+
+  Requires the free, open-source Heimdall Windows companion and a reachable
+  HTTPS connection. Pair on your PC and choose read-only or control access.
+  This app does not measure the Android device's hardware. Camera access is
+  optional for local QR decoding; manual entry and QR image import also work.
+
+  No advertising, analytics SDKs, Google account or Play Services are required.
+  Support and feature requests: Dev@ravencache.dev.
+RepoType: git
+Repo: https://github.com/Ravencached/Heimdall.git
+
+# Preparation only: replace commit with the reviewed public source revision
+# containing scripts/build_android_unsigned.py before submitting to fdroiddata.
+Builds:
+  - versionName: 1.0.0-rc.6
+    versionCode: 7
+    disable: Awaiting pinned public build commit and F-Droid buildserver validation
+    commit: main
+    srclibs:
+      - HeimdallZXing@f0f1a94439db0300ff0c4618f4e0a41aa630aeac
+    output: runtime/android/Heimdall-unsigned.apk
+    build: python3 scripts/build_android_unsigned.py --sdk $$SDK$$ --zxing-source $$HeimdallZXing$$
+
+AutoUpdateMode: None
+UpdateCheckMode: None
+CurrentVersion: 1.0.0-rc.6
+CurrentVersionCode: 7

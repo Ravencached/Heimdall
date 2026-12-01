@@ -1,0 +1,1 @@
+Phone portrait and landscape support. Updated Android API target and safe-area handling. Offline setup, privacy and support help. Optional local QR scanning. Source-only unsigned Android build available for F-Droid packaging.

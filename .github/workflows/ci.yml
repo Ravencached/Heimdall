@@ -79,3 +79,27 @@ jobs:
           if ($LASTEXITCODE) { throw 'Android build failed' }
           ./tests/Test-AndroidBundle.ps1 -JavaHome $env:JAVA_HOME
           if ($LASTEXITCODE) { throw 'Bundle verification failed' }
+
+  fdroid-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: zxing/zxing
+          ref: f0f1a94439db0300ff0c4618f4e0a41aa630aeac
+          path: runtime/zxing
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build unsigned APK twice from Java sources
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          python3 scripts/build_android_unsigned.py --sdk "$ANDROID_HOME" --zxing-source runtime/zxing
+          python3 scripts/build_android_unsigned.py --sdk "$ANDROID_HOME" --zxing-source runtime/zxing --output runtime/android/repeat.apk
+          cmp runtime/android/Heimdall-unsigned.apk runtime/android/repeat.apk
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 runtime/android/Heimdall-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging runtime/android/Heimdall-unsigned.apk

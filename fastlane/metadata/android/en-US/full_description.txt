@@ -1,0 +1,13 @@
+Turn your phone or tablet into a companion screen for your Windows PC.
+
+View hardware readings and supported game FPS, control media and HDR, customize your header and colors, and use button profiles and macros configured on your PC. Portrait and landscape layouts are supported.
+
+Requires the free, open-source Heimdall Windows companion and a reachable HTTPS connection. Pairing permissions separate viewing from control. The app displays PC readings; it does not measure your phone's hardware. Sensor, capture and HDR availability depend on the PC.
+
+Camera permission is optional for QR linking. Frames are decoded locally, without upload or storage. Manual entry and QR image import are available. No Google account, Play Services, advertisements or analytics SDKs are required.
+
+Support and feature requests: Dev@ravencache.dev
+Source and Windows download: https://github.com/Ravencached/Heimdall
+Optional support: https://ko-fi.com/ravencache
+
+Screenshots marked DEMO use example data and button assignments. They are not benchmark claims.

@@ -88,7 +88,7 @@ export function Settings({ preferences, host, health, reconnect, save, close }: 
       if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }}>
     <section class="panel settings-panel">
-      <h2 id="settings-title" tabIndex={-1} ref={heading}>DISPLAY SETTINGS</h2>
+      <div class="settings-heading"><h2 id="settings-title" tabIndex={-1} ref={heading}>DISPLAY SETTINGS</h2><button type="button" class="settings-close" aria-label="Close settings" onClick={close}>×</button></div>
       <details class="connection-health">
         <summary>Connection health</summary>
         <p role="status">{!health.network ? 'This display reports that its network is offline.' : !health.paired ? 'Pair this display using the code in Heimdall Companion → Connect tablet.' : !health.connected ? 'Waiting for the PC. Check Wi-Fi, whether the PC is awake and whether the Heimdall desktop account is logged in.' : 'Live connection to the PC.'}</p>
@@ -104,11 +104,13 @@ export function Settings({ preferences, host, health, reconnect, save, close }: 
       </details>
       <p>System button assignments are configured in Heimdall Setup → System buttons on Windows.</p>
       <form id="display-settings-form" ref={form} onSubmit={submit}>
+        <h3 class="settings-section-title">Layout & appearance</h3>
         <label>Dashboard layout<select aria-label="Dashboard layout" value={draft.layout} onChange={e => setDraft({ ...draft, layout: validateLayout(e.currentTarget.value) })}>
           {Object.entries(layouts).map(([id, layout]) => <option value={id} key={id}>{layout.name}</option>)}
         </select></label>
         <p>{layouts[draft.layout].description}</p>
         <ThemeDesigner theme={draft.theme} layout={draft.layout} importLook={(theme, layout) => setDraft(old => ({ ...old, theme, layout }))} change={theme => setDraft(old => ({ ...old, theme }))} preview={() => { if (form.current?.reportValidity()) setPreview(true); }} />
+        <h3 class="settings-section-title">Identity & clock</h3>
         <label>Header name<input value={draft.title} placeholder={host.title} maxLength={48}
           onInput={event => setDraft({ ...draft, title: event.currentTarget.value })} /></label>
         <label>Node label<input value={draft.node} placeholder={host.node} maxLength={20}

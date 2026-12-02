@@ -443,11 +443,11 @@ function App() {
           <span class="fps-heading"><Icon name="game" /> FPS</span>
           <strong>{game?.fps == null ? '—' : game.fps.toFixed(0)}</strong>
           <Icon name="chevron" />
-          <small>{game?.process ?? (game?.status === 'inactive' ? 'No active game' : game?.reason?.replace(/_/g, ' ') ?? 'Capture unavailable')}</small>
+          <small title={game?.reason?.replace(/_/g, ' ') ?? undefined}>{game?.process ?? (game?.status === 'inactive' ? 'No active game' : 'Capture unavailable')}</small>
         </button>
       </div>
       {expanded && <GamePanel game={game} data={data} close={() => setExpanded(false)} />}
-      <div class="ornament" aria-hidden="true"><span /><svg viewBox="0 0 54 14"><path d="m0 7 12-6 10 6-10 6zm54 0-12-6-10 6 10 6zM17 7l10-6 10 6-10 6z" /></svg><span /></div>
+      <div class="ornament" aria-hidden="true"><span /><img class="ornament-art" src="/ui/ornament.png" alt="" width="54" height="14" /><span /></div>
       <div class="control-grid">
         <section class="panel control-panel">
           <Heading icon="music">MEDIA CONTROL</Heading>

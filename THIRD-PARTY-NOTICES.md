@@ -32,7 +32,7 @@ Node, TypeScript and Vite are build-time tools, not runtime services.
 
 The original private dashboard PNG, JPG and MP4 assets have no redistribution
 grant in this repository. They are excluded from public source exports and
-binary releases. Releases use original CSS/SVG artwork and an animated protocol
+binary releases. Releases use CSS layouts, raster UI artwork, SVG live charts and an animated protocol
 splash. Do not make the private development repository public: its history
 contains those assets and deployment-specific documentation.
 
@@ -41,3 +41,7 @@ contains those assets and deployment-specific documentation.
 The metal, runic, neon and minimal PNG frames shipped under src/Heimdall.Web/public/frames are newly AI-generated artwork distributed under the project's MIT terms to the extent copyright applies. They are separate from the private supplied dashboard reference and video, which are excluded. No exclusivity is claimed for generated artwork.
 
 QR generation uses QRCoder 1.9.0 (MIT). Android QR decoding uses ZXing core 3.5.3 (Apache-2.0); no Google Play Services. See packaging/licenses/QRCoder.txt and ZXing.txt. The APK includes the decoder license.
+
+## Static interface artwork
+
+The PNG icon masks, clock dial and divider under `src/Heimdall.Web/public/ui` are original MIT project artwork. Icon build inputs are preserved in `packaging/artwork/icon-paths.json`; the Canvas renderer is `scripts/Build-HeimdallUiArtwork.mjs`. These assets are separate from the AI-generated frame images described above.

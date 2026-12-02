@@ -7,6 +7,9 @@ try {
   await page.goto('http://127.0.0.1:5177');
   const splash = page.getByRole('button', { name: 'Skip Heimdall animation' });
   await splash.waitFor();
+  assert.equal(await splash.evaluate(button => document.activeElement === button), true);
+  await page.keyboard.press('Tab');
+  assert.equal(await splash.evaluate(button => document.activeElement === button), true, 'Splash keeps keyboard focus off background controls');
   assert.equal(await page.locator('video').count(), 0);
   await page.screenshot({ path: 'runtime/screenshots/release-splash.png' });
   await splash.click();

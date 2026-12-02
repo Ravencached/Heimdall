@@ -41,7 +41,7 @@ button, input { font: inherit; }
 button { color: inherit; touch-action: manipulation; cursor: pointer; }
 button:disabled { cursor: default; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
-svg { display: block; width: 1.5em; height: 1.5em; flex: none; }
+
 .hud-icon { display: inline-block; width: 1.5em; height: 1.5em; flex: none; background-color: currentColor; -webkit-mask: var(--icon-art) center / contain no-repeat; mask: var(--icon-art) center / contain no-repeat; }
 h1, h2, p, dl, dd { margin: 0; }
 .hud {
@@ -128,10 +128,8 @@ h1, h2, p, dl, dd { margin: 0; }
 .primary-detail { display: flex; flex-direction: column; gap: 2px; padding: 3px 0 0 7px; color: var(--mint); min-width: 0; font-size: clamp(11px, 1.3vw, 17px); }
 .ellipsize { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .divider { padding: 0 5px; color: #679280; font-weight: 400; }
-.graph { display: flex; min-width: 0; margin-top: auto; align-items: stretch; }
-.graph svg { width: 100%; height: clamp(23px, 4vh, 43px); overflow: hidden; }
-.graph path { stroke: #8bdc91; stroke-width: 1.2; fill: none; filter: drop-shadow(0 0 2px #5ecd72a8); }
-.graph line { stroke: #2f5849; stroke-width: .45; }
+.graph { color: #8bdc91; display: flex; min-width: 0; margin-top: auto; align-items: stretch; }
+.graph canvas { display: block; width: 100%; height: clamp(23px, 4vh, 43px); overflow: hidden; }
 .temp-panel, .disk-panel, .fps { min-height: 120px; }
 .readings { display: grid; gap: 3px; color: var(--mint); font-size: clamp(11px, 1.25vw, 16px); padding: 3px 0; }
 .readings > div { display: grid; grid-template-columns: auto minmax(3px, 1fr) auto; align-items: baseline; gap: 7px; }
@@ -164,7 +162,7 @@ progress::-moz-progress-bar { background: #a2d8ba; }
 .game-chart { display: grid; align-content: center; gap: 4px; min-width: 0; text-align: right; color: var(--muted); font-size: .78em; }
 .game-chart b { color: var(--brass); }
 .frame-graph { gap: 5px; }
-.frame-graph svg { flex: 1 1 auto; min-width: 0; height: clamp(50px, 8vh, 100px); border: 1px solid #35594a; background: #020d0a; }
+.frame-graph canvas { flex: 1 1 auto; min-width: 0; height: clamp(50px, 8vh, 100px); border: 1px solid #35594a; background: #020d0a; }
 .axis { display: flex; flex-direction: column; justify-content: space-between; white-space: nowrap; color: var(--mint); }
 .ornament { display: flex; align-items: center; gap: 0; height: 8px; flex: none; }
 .ornament span { flex: 1; height: 2px; background: linear-gradient(#dfb575, #6b4826); box-shadow: 0 2px #050707; }
@@ -258,7 +256,7 @@ progress::-moz-progress-bar { background: #a2d8ba; }
   .game-columns .readings { font-size: clamp(12px, 1.4vw, 18px); }
   .expanded .primary-detail { font-size: 17px; }
   .expanded .primary-detail .ellipsize { white-space: nowrap; }
-  .expanded .graph:not(.frame-graph) svg { height: 22px; }
+  .expanded .graph:not(.frame-graph) canvas { height: 22px; }
   .expanded .readings { gap: 1px; }
   .expanded .primary, .expanded .secondary-grid { flex: 0 0 auto; }
   .expanded .primary-grid { flex: 1; }
@@ -445,7 +443,7 @@ progress::-moz-progress-bar { background: #a2d8ba; }
   .expanded .game-chart { font-size: 10px; }
   .expanded .disk-panel { font-size: 12px; }
   .expanded .volume small { font-size: 10px; }
-  .expanded .graph:not(.frame-graph) svg { height: 14px; }
+  .expanded .graph:not(.frame-graph) canvas { height: 14px; }
 }
 
 /* A phone in landscape scrolls naturally instead of squeezing the tablet grid. */

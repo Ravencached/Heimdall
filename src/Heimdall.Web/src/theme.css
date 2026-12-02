@@ -59,9 +59,7 @@
 [data-palette="custom"] .meter i { background: var(--theme-soft); border-color: var(--theme-edge); }
 [data-palette="custom"] .meter i.lit { background: linear-gradient(var(--teal), var(--mint)); }
 [data-palette="custom"] .divider { color: var(--muted); }
-[data-palette="custom"] .graph path { stroke: var(--green); filter: drop-shadow(0 0 2px var(--theme-accent-soft)); }
-[data-palette="custom"] .graph line, [data-palette="custom"] .frame-graph svg { stroke: var(--theme-edge); border-color: var(--theme-edge); }
-[data-palette="custom"] .frame-graph svg { background: var(--theme-bg); }
+[data-palette="custom"] .frame-graph canvas { background: var(--theme-bg); border-color: var(--theme-edge); }
 [data-palette="custom"] .readings > div > span { border-color: var(--theme-edge); }
 [data-palette="custom"] progress, [data-palette="custom"] progress::-webkit-progress-bar { background: var(--theme-soft); }
 [data-palette="custom"] progress::-webkit-progress-value { background: linear-gradient(90deg, var(--teal), var(--mint)); }
@@ -126,3 +124,5 @@
 .profile-picker { font-size: 17px; }
 .macro-progress { font-size: 16px; }
 @media(max-width:600px){[data-layout="controls"] .control-grid { grid-template-rows:auto auto; }[data-layout="controls"] .system-buttons.macro-deck { grid-template-columns:repeat(3,minmax(0,1fr)); }}
+
+[data-palette="custom"] .graph { color: var(--green); }

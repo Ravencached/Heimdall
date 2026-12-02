@@ -8,7 +8,7 @@ try {
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
   const errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().includes('/ui/')&&!r.ok())failed.push(r.url());});
   await page.goto('http://127.0.0.1:5177');await page.getByText('ONLINE',{exact:true}).waitFor();
-  assert.equal(await page.locator('svg:not(.graph svg)').count(),0,'Only live chart geometry should use SVG');
+  assert.equal(await page.locator('svg').count(),0,'Dashboard decoration and charts should not contain SVG');
   assert.ok(await page.locator('.hud-icon').count()>10);
   assert.ok(await page.locator('.hud-icon').first().evaluate(e=>getComputedStyle(e).webkitMaskImage.includes('/ui/icons/')));
   for(const expanded of [false,true]) {

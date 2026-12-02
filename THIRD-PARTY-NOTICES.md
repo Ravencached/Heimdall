@@ -32,7 +32,7 @@ Node, TypeScript and Vite are build-time tools, not runtime services.
 
 The original private dashboard PNG, JPG and MP4 assets have no redistribution
 grant in this repository. They are excluded from public source exports and
-binary releases. Releases use CSS layouts, raster UI artwork, SVG live charts and an animated protocol
+binary releases. Releases use CSS layouts, raster UI artwork, buffered canvas live charts and an animated protocol
 splash. Do not make the private development repository public: its history
 contains those assets and deployment-specific documentation.
 

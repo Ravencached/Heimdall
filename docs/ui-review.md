@@ -5,7 +5,7 @@ December 1, 2026. Frontend-only change; existing appearance, pairing, button pro
 ## What changed
 
 - All 27 interface icons use high-resolution transparent PNG masks. They inherit the chosen palette and enabled/disabled color, with a safe fallback for unknown server-provided icon names.
-- The clock dial and divider are static PNGs. The release splash reuses the dial and tree icon; live clock progress/seconds use CSS. Only telemetry and frame-time chart geometry still uses SVG.
+- The clock dial and divider are static PNGs. The release splash reuses the dial and tree icon; live clock progress/seconds use CSS. Telemetry and frame-time traces now use buffered canvas rendering.
 - Panel borders and shadows are quieter. Collapsed/expanded views allocate more space to usable controls and avoid unused vertical space beneath the expanded dashboard.
 - Settings has a sticky heading/close button, clear appearance and identity/clock sections, consistent form controls and reachable save/cancel actions.
 - Footer buttons have at least 44-pixel touch targets, including the scaled expanded view. Narrow phones use a single column for dense secondary readings and avoid nested volume scrolling.
@@ -21,6 +21,12 @@ Rebuild from the repository root with `node scripts/Build-HeimdallUiArtwork.mjs`
 
 ## Verification
 
-TypeScript/Vite, Overview in both FPS states, profile/macro deck interactions, custom palettes, frame/appearance import/export, preferences, idle clock and raster splash checks passed in the isolated loopback preview. `tests/ui-artwork.mjs` checks PNG loading, SVG limited to charts, footer touch sizes, phone overflow and keyboard/settings dismissal. It runs in regular CI.
+TypeScript/Vite, Overview in both FPS states, profile/macro deck interactions, custom palettes, frame/appearance import/export, preferences, idle clock and raster splash checks passed in the isolated loopback preview. `tests/ui-artwork.mjs` checks PNG loading, no SVG rendering, footer touch sizes, phone overflow and keyboard/settings dismissal. It runs in regular CI.
 
 The live deployment changes only the frontend webroot. A full previous webroot copy is retained under `runtime/ux-backup-*`; `runtime/ux-last-backup.txt` records the chosen backup. Restoring that backup's `index.html` restores the previous interface because old hashed assets are retained. No host/helper/collector task changes or certificate/pairing resets are required.
+
+## Chart refresh follow-up
+
+The chart renderer keeps a persistent visible canvas, draws complete frames in an offscreen buffer and copies them in one operation. Data updates never clear or resize the visible surface; only actual layout/DPI changes resize it. Charts update once every five seconds with no scrolling animation; numerical stats continue at the normal telemetry rate. Stale/reset histories still clear immediately. SVG drop-shadow filters are removed. Missing/stale data still clears the trace, real sample gaps remain gaps and provider/process history resets do not blend old series into new ones. Hidden graphs/pages skip drawing.
+
+`tests/charts.mjs` samples rendered pixels on animation frames through rapid updates, verifies no blank live frames or canvas replacement/resizing, and checks zero readings, stale clearing and recovery. Ten live Ygg snapshots also showed live CPU/GPU/RAM readings and nonempty histories throughout the observation.

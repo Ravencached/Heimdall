@@ -4,9 +4,10 @@ import { applyTheme } from './Theme';
 import { consumePairingFragment } from './Link';
 import { Icon, type IconName } from './icons';
 import { Splash } from './Splash';
+import { Graph } from './Graph';
 import { ClockScreen } from './ClockScreen';
 import { Settings, loadPreferences, type Preferences } from './Preferences';
-import type { ActionReply, Desktop, Game, Metric, Sample, Session, Snapshot, Telemetry, SystemButton } from './wire';
+import type { ActionReply, Desktop, Game, Metric, Session, Snapshot, Telemetry, SystemButton } from './wire';
 import './hud.css';
 import './theme.css';
 if (import.meta.env.VITE_RELEASE_THEME === 'true') document.documentElement.dataset.theme = 'release';
@@ -38,30 +39,6 @@ function bytes(value: number | null | undefined) {
 function Heading({ icon, children }: { icon: IconName; children: ComponentChildren }) {
   return <h2><Icon name={icon} />{children}</h2>;
 }
-function Graph({ points, at, scale = 100, grid = false }: { points?: Sample[] | null; at?: string; scale?: number; grid?: boolean }) {
-  const end = at ? Date.parse(at) : NaN;
-  const height = grid ? 74 : 36;
-  const max = grid ? Math.max(40, Math.ceil(Math.max(0, ...(points ?? []).map(p => p.value)) / 10) * 10) : scale;
-  let previous = -Infinity;
-  let path = '';
-  for (const point of points ?? []) {
-    const t = Date.parse(point.at);
-    const x = 320 - (end - t) * 320 / 60000;
-    if (!Number.isFinite(x) || x < 0 || x > 320) continue;
-    const y = height - 2 - Math.min(1, Math.max(0, point.value / max)) * (height - 4);
-    path += (t - previous > (grid ? 2200 : 3500) ? ' M' : ' L') + x.toFixed(1) + ' ' + y.toFixed(1);
-    previous = t;
-  }
-  return <div class={grid ? 'graph frame-graph' : 'graph'}>
-    <svg viewBox={'0 0 320 ' + height} preserveAspectRatio="none" aria-hidden="true">
-      {grid && [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => <line x1={i * 40} x2={i * 40} y1="0" y2={height} key={i} />)}
-      {grid && [0, 1, 2, 3, 4].map(i => <line y1={i * height / 4} y2={i * height / 4} x1="0" x2="320" key={i} />)}
-      {path && <path d={path} vector-effect="non-scaling-stroke" />}
-    </svg>
-    {grid && <div class="axis"><span>{max} ms</span><span>{(max / 2).toFixed(0)} ms</span><span>0 ms</span></div>}
-  </div>;
-}
-
 function Meter({ metric }: { metric?: Metric }) {
   const value = metric?.status === 'live' ? metric.value : null;
   return <span class="meter" aria-hidden="true">

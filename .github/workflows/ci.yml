@@ -55,6 +55,8 @@ jobs:
             if ($LASTEXITCODE) { throw 'Clock failed' }
             node tests/visual.mjs
             if ($LASTEXITCODE) { throw 'Layout failed' }
+            node tests/charts.mjs
+            if ($LASTEXITCODE) { throw 'Chart continuity/cadence failed' }
             node tests/ui-artwork.mjs
             if ($LASTEXITCODE) { throw 'Raster UI regressions failed' }
             node tests/macros.mjs

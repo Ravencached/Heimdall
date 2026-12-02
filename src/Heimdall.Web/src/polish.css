@@ -134,3 +134,33 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
  .expanded .fullscreen, .expanded .settings-close { min-height: 56px; }
  .expanded .fullscreen, .expanded .settings-close { min-width: 56px; }
 }
+/* A single thickness setting applies to supplied and uploaded border artwork. */
+:root { --theme-frame-width: 28px; }
+[data-frame]:not([data-frame="none"]) .hud { padding-inline: max(var(--frame-x), calc(var(--theme-frame-width) + 8px)); padding-block: max(var(--frame-y), calc(var(--theme-frame-width) + 8px)); }
+[data-frame]:not([data-frame="none"]) .hud::before { border-width: var(--theme-frame-width); }
+.border-sizing { padding-block: 12px; border-block: 1px solid var(--theme-edge, #355346); }
+.border-sizing label { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.border-sizing input[type="range"] { grid-column: 1 / -1; min-height: 44px; accent-color: var(--teal); }
+.border-sizing output { font-variant-numeric: tabular-nums; color: var(--mint); }
+.border-presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.border-presets .control { flex-direction: column; gap: 3px; min-height: 56px; margin: 0; }
+.border-presets small { font-size: 12px; color: var(--muted); }
+.border-presets [aria-pressed="true"] { border-color: var(--teal); box-shadow: inset 0 -3px var(--teal); }
+@media(min-width:701px) and (max-height:650px) {
+ .hud:not(.expanded) .secondary-grid { flex: 0 0 auto; }
+ .hud:not(.expanded) .temp-panel { min-height: min-content; }
+}
+@media(min-width:701px) and (max-height:650px) {
+ .hud:not(.expanded) .primary-grid { min-height: 142px; flex: 0 0 auto; }
+}
+@media(min-width:701px) and (max-height:650px) {
+ .expanded .primary-grid { min-height: 128px; }
+}
+@media(min-width:701px) and (max-height:650px) {
+ .expanded .primary-grid { min-height: 124px; }
+ .expanded .control-grid { min-height: 128px; }
+}
+@media(min-width:701px) and (max-height:650px) {
+ .expanded .control-grid { min-height: 144px; }
+ .expanded .game-columns .readings { font-size: 11px; line-height: 1.2; }
+}

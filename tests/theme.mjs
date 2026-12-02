@@ -49,23 +49,23 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--teal')),'#ffc56b','Image completion must preserve newer palette changes');
  await page.getByRole('button',{name:'Daylight',exact:true}).click();
  await page.getByRole('slider',{name:'Image edge slice',exact:true}).evaluate(el=>{el.value='12';el.dispatchEvent(new Event('input',{bubbles:true}));});
- await page.getByRole('slider',{name:'Image frame width',exact:true}).evaluate(el=>{el.value='32';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.getByRole('slider',{name:'Border thickness',exact:true}).evaluate(el=>{el.value='32';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.getByRole('button',{name:'Save settings',exact:true}).click();await page.getByRole('dialog').waitFor({state:'detached'});
  await page.reload();await page.getByRole('button',{name:'Settings',exact:true}).waitFor();
  saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
  assert.equal(saved.theme.frame,'image');assert.equal(saved.theme.slice,12);assert.equal(saved.theme.width,32);assert.match(saved.theme.image,/^data:image\/(webp|png);base64,/);
  assert.ok(saved.theme.image.length<1_000_000);assert.equal(saved.title,'MY HUD');
- for(const [width,height]of[[1280,800],[1440,900],[390,844]]){
+ for(const [width,height]of[[1280,800],[1440,900],[962,602],[390,844]]){
   await page.setViewportSize({width,height});
   for(const expanded of [false,true]){
   if(expanded)await page.getByRole('button',{name:/FPS/}).click();
   await open();
-  await page.getByRole('slider',{name:'Image frame width',exact:true}).evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.getByRole('slider',{name:'Border thickness',exact:true}).evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}));});
   for(const frame of ['original','metal','runes','neon','minimal','none','image']){
    await page.getByLabel('Frame style',{exact:true}).selectOption(frame);
    await page.getByRole('button',{name:'Preview dashboard',exact:true}).click();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Theme overflow at ${width}/${frame}`);
-   if(width>=1000)assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),`Vertical overflow at ${width}/${frame}/${expanded}`);
+   if(width>=1000||(width>=701&&expanded))assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),`Vertical overflow at ${width}/${frame}/${expanded}`);
    const buttons=await page.locator('.appearance-preview-toolbar button').evaluateAll(items=>items.map(el=>Math.min(el.offsetWidth,el.offsetHeight)));
    assert.ok(buttons.every(size=>size>=44));
    if(frame==='image')await page.screenshot({path:`runtime/screenshots/theme-image-${width}-${expanded?'expanded':'collapsed'}.png`,fullPage:true});

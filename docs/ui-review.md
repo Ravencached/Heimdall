@@ -46,3 +46,9 @@ Settings prioritizes appearance and identity, with connection health below the s
 Validation covers both FPS states at 1280×800 and 1440×900, narrow phones, all frame styles including a 40-pixel uploaded frame, twelve-button macro decks, settings persistence, appearance import/export, clock, splash and chart behavior.
 
 The actual Fire exposes a 962×602 CSS viewport at its Android display density. Expanded mode uses a dedicated compact fit at this height, reserves the primary row content height and keeps scaled primary targets at least 44 CSS pixels. Regression checks now include this viewport; the real tablet was also reviewed in both FPS states.
+
+## Border controls
+
+Border thickness now applies to every visible frame style, including the built-in artwork, instead of only uploaded images. New displays start at 28px; existing saved widths remain intact. The designer offers Subtle (16px), Balanced (28px) and Bold (40px) presets, a 6–40px slider with a visible value and a direct full-dashboard preview. Image slicing remains a separate uploaded-image adjustment. Choosing no border hides the irrelevant sizing controls. Save, Cancel and appearance-pack behavior are unchanged.
+
+The dashboard reserves room inside the selected border, and compact expanded layouts accommodate the maximum thickness. Layout checks include 962×602 and all frame styles at 40px. The live tablet uses 32px with its existing palette and frame.

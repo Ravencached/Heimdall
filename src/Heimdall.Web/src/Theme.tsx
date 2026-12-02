@@ -6,7 +6,7 @@ export type FrameStyle = keyof typeof frameNames;
 export interface ThemeColors { accent: string; trim: string; background: string; surface: string; text: string; status: string }
 export interface ThemeSettings { palette: string; colors: ThemeColors; frame: FrameStyle; image: string | null; imageName: string; slice: number; width: number }
 const originalColors: ThemeColors = { accent: '#71e7d4', trim: '#a87b43', background: '#050c0b', surface: '#071512', text: '#d0e4d6', status: '#86eb58' };
-export const defaultTheme: ThemeSettings = { palette: 'original', colors: originalColors, frame: 'original', image: null, imageName: '', slice: 10, width: 16 };
+export const defaultTheme: ThemeSettings = { palette: 'original', colors: originalColors, frame: 'original', image: null, imageName: '', slice: 10, width: 28 };
 export const palettes: { id: string; name: string; colors: ThemeColors }[] = [
   { id: 'original', name: 'Original', colors: originalColors },
   { id: 'bifrost', name: 'Bifrost', colors: { accent: '#c6a3ff', trim: '#9673d8', background: '#0b0814', surface: '#161024', text: '#ede4ff', status: '#9ce8b1' } },
@@ -141,6 +141,8 @@ export function ThemeDesigner({ theme, layout, importLook, change, preview }: { 
     <p class={textContrast < 4.5 || accentContrast < 3 || statusContrast < 3 ? 'contrast-warning' : ''} role="status">Text contrast {textContrast.toFixed(1)}:1 · accent {accentContrast.toFixed(1)}:1 · live status {statusContrast.toFixed(1)}:1
       {(textContrast < 4.5 || accentContrast < 3 || statusContrast < 3) && ' — low contrast; try lighter colors on dark panels or darker colors on light panels.'}</p>
     <button class="control theme-small-button" type="button" onClick={() => { setHexDrafts({}); change({ ...theme, palette: 'custom', colors: { ...theme.colors, text: readableText(theme.colors.surface) } }); }}>Choose readable text</button>
+    <h3 class="settings-section-title">Dashboard border</h3>
+    <p>Choose the edge artwork, then set its thickness. Preview shows the full dashboard before saving.</p>
     <label>Frame style<select aria-label="Frame style" value={theme.frame} onChange={e => {
       const frame = e.currentTarget.value as FrameStyle;
       if (frame === 'image' && !theme.image) { setError('Choose a frame image below first.'); return; }
@@ -152,6 +154,12 @@ export function ThemeDesigner({ theme, layout, importLook, change, preview }: { 
         onClick={() => { imageJob.current++; setBusy(false); setError(''); change({ ...theme, frame }); }}>
         <img src={'/frames/' + frame + '.png'} alt="" loading="lazy" /><span>{frameNames[frame]}</span>
       </button>)}</div>
+    {theme.frame !== 'none' && <div class="border-sizing">
+      <label>Border thickness <output>{theme.width}px</output><input aria-label="Border thickness" type="range" min={6} max={40} value={theme.width} onInput={e => change({ ...theme, width: Number(e.currentTarget.value) })} /></label>
+      <div class="border-presets" role="group" aria-label="Border thickness presets">{[[16, 'Subtle'], [28, 'Balanced'], [40, 'Bold']].map(([width, name]) => <button class="control" type="button" aria-pressed={theme.width === width} onClick={() => change({ ...theme, width: Number(width) })} key={width}>{name}<small>{width}px</small></button>)}</div>
+      <p>The dashboard keeps space inside the border. Smaller displays fit the expanded view automatically.</p>
+      <button class="control theme-small-button" type="button" onClick={preview}>Preview border on dashboard</button>
+    </div>}
     <label>Use my frame image<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={async e => {
       const input = e.currentTarget; const file = input.files?.[0]; if (!file) return;
       const job = ++imageJob.current;
@@ -165,7 +173,6 @@ export function ThemeDesigner({ theme, layout, importLook, change, preview }: { 
     {busy && <p role="status">Preparing frame…</p>}
     {theme.image && <><p>{theme.imageName || 'Custom frame image'}</p>
       <label>Image edge slice: {theme.slice}%<input aria-label="Image edge slice" type="range" min={2} max={30} value={theme.slice} onInput={e => change({ ...theme, slice: Number(e.currentTarget.value) })} /></label>
-      <label>Image frame width: {theme.width}px<input aria-label="Image frame width" type="range" min={6} max={40} value={theme.width} onInput={e => change({ ...theme, width: Number(e.currentTarget.value) })} /></label>
       <button class="control theme-small-button" type="button" onClick={() => { imageJob.current++; setBusy(false); setError(''); change({ ...theme, image: null, imageName: '', frame: theme.frame === 'image' ? 'original' : theme.frame }); }}>Remove frame image</button>
     </>}
     {error && <p role="alert">{error}</p>}

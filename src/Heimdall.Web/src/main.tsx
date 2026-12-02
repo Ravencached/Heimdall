@@ -10,6 +10,7 @@ import { Settings, loadPreferences, type Preferences } from './Preferences';
 import type { ActionReply, Desktop, Game, Metric, Session, Snapshot, Telemetry, SystemButton } from './wire';
 import './hud.css';
 import './theme.css';
+import './polish.css';
 if (import.meta.env.VITE_RELEASE_THEME === 'true') document.documentElement.dataset.theme = 'release';
 
 const base = '/api/v1';
@@ -84,7 +85,7 @@ function GamePanel({ game, data, close }: { game?: Game; data?: Telemetry; close
   const maxVram = metric('gpu.vram.total')?.value;
   return <section class="panel game-panel" id="game-metrics">
     <button class="game-heading" aria-label="Collapse game metrics" onClick={close}>
-      <Heading icon="game">GAME METRICS <b>//</b> <span>{game?.process ?? (game?.status === 'inactive' ? 'No active game' : 'Capture unavailable')}</span></Heading>
+      <Heading icon="game">Game performance <b>·</b> <span>{game?.process ?? (game?.status === 'inactive' ? 'No active game' : 'Capture unavailable')}</span></Heading>
       <Icon name="chevron" />
     </button>
     <div class="game-columns">
@@ -109,7 +110,7 @@ function Control({ label, icon, disabled, active, onClick }: {
   label: string; icon: IconName; disabled?: boolean; active?: boolean; onClick?(): void;
 }) {
   return <button class={'control' + (active ? ' active' : '')} aria-label={label} title={label}
-    disabled={disabled} onClick={onClick}><Icon name={icon} /></button>;
+    disabled={disabled} onClick={onClick}><Icon name={icon} /><span class="media-label">{label === 'Play or pause' ? 'Play / pause' : label}</span></button>;
 }
 
 function App() {
@@ -378,7 +379,7 @@ function App() {
     </header>
 
     {!session?.paired ? <section class="panel pairing">
-      <Heading icon="tree">PAIR HEIMDALL</Heading>
+      <Heading icon="tree">Pair Heimdall</Heading>
       {session ? <form onSubmit={pair}>
         {link && <p class="link-offer">Scanned PC: {location.host}. Requested access: <strong>{link.scope === 'control' ? 'read and Windows controls' : 'read-only'}</strong>.
           {' '}{now >= link.expires ? 'QR expired. Generate another on the PC.' : 'Confirm below to link this display. Only scan a QR shown by your own PC.'}</p>}
@@ -395,14 +396,14 @@ function App() {
       </div>
       <div class="secondary-grid">
         <section class="panel temp-panel">
-          <Heading icon="temp">TEMPS</Heading>
+          <Heading icon="temp">Temperatures</Heading>
           <Rows values={[
             ['CPU package', text(data?.metrics['cpu.temperature'])], ['GPU edge', text(data?.metrics['gpu.temperature'])],
             ['GPU hotspot', text(data?.metrics['gpu.hotspot'])], ['VRAM temp', text(data?.metrics['gpu.junction'])]
           ]} />
         </section>
         <section class="panel disk-panel">
-          <Heading icon="disk">DISK</Heading>
+          <Heading icon="disk">Storage</Heading>
           <div class="volumes">
             {!data?.volumes.length && <span class="missing">Volumes unavailable</span>}
             {data?.volumes.map(volume => <div class="volume" key={volume.name}>
@@ -427,7 +428,7 @@ function App() {
       <div class="ornament" aria-hidden="true"><span /><img class="ornament-art" src="/ui/ornament.png" alt="" width="54" height="14" /><span /></div>
       <div class="control-grid">
         <section class="panel control-panel">
-          <Heading icon="music">MEDIA CONTROL</Heading>
+          <Heading icon="music">Media controls</Heading>
           <div class="media-buttons">
             <Control label="Previous" icon="previous" disabled={!control || !desktop?.canPrevious} onClick={() => void act('media', 'previous', 'Previous')} />
             <Control label="Play or pause" icon={desktop?.playback === 'Playing' ? 'pause' : 'play'} active={desktop?.playback === 'Playing'}
@@ -443,7 +444,7 @@ function App() {
           </span><span>{desktop?.volume == null ? '' : (desktop.muted ? 'Muted ' : '') + desktop.volume + '%'}</span></div>
         </section>
         <section class="panel control-panel">
-          <Heading icon="settings">SYSTEM CONTROLS</Heading>
+          <Heading icon="settings">System controls</Heading>
           {profiles.length > 1 && <label class="profile-picker">Profile <select aria-label="Button profile" value={activeProfile} onChange={e => selectProfile(e.currentTarget.value)}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
           <div class={'system-buttons' + (preferences.layout === 'controls' ? ' macro-deck' : '')} style={preferences.layout === 'controls' ? { '--deck-columns': String(Math.max(1, Math.min(4, systemButtons.length))) } : { gridTemplateColumns: `repeat(${Math.max(1, systemButtons.length)}, minmax(0, 1fr))` }}>
             {systemButtons.map(button => <button key={button.id} aria-label={button.label}

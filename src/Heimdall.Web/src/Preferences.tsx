@@ -88,21 +88,8 @@ export function Settings({ preferences, host, health, reconnect, save, close }: 
       if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }}>
     <section class="panel settings-panel">
-      <div class="settings-heading"><h2 id="settings-title" tabIndex={-1} ref={heading}>DISPLAY SETTINGS</h2><button type="button" class="settings-close" aria-label="Close settings" onClick={close}>×</button></div>
-      <details class="connection-health">
-        <summary>Connection health</summary>
-        <p role="status">{!health.network ? 'This display reports that its network is offline.' : !health.paired ? 'Pair this display using the code in Heimdall Companion → Connect tablet.' : !health.connected ? 'Waiting for the PC. Check Wi-Fi, whether the PC is awake and whether the Heimdall desktop account is logged in.' : 'Live connection to the PC.'}</p>
-        <dl>
-          <dt>Permission</dt><dd>{!health.paired ? 'Not paired' : health.control ? 'Read and control' : 'Read-only — Windows actions are disabled'}</dd>
-          <dt>Last update</dt><dd>{health.lastUpdate ? Math.max(0, Math.floor((Date.now() - health.lastUpdate) / 1000)) + ' seconds ago' : 'No live update received'}</dd>
-          <dt>Hardware feed</dt><dd>{health.sensors ? 'Recent readings received; individual sensors can be unsupported' : 'No recent readings — use Check providers below'}</dd>
-          <dt>Windows controls</dt><dd>{health.desktop ? 'Desktop helper responding' : 'Desktop helper unavailable or expired; keep the PC user logged in'}</dd>
-          <dt>Game capture</dt><dd>{health.game === 'live' ? 'Capturing' : health.game === 'inactive' ? 'Ready; no active game' : 'Unavailable — use Check providers below'}</dd>
-        </dl>
-        <button class="control" type="button" onClick={reconnect}>Reconnect now</button>
-        <p>Reconnect preserves pairing and appearance. An unreachable PC cannot reliably be distinguished from a sleeping PC or blocked network.</p>
-      </details>
-      <p>System button assignments are configured in Heimdall Setup → System buttons on Windows.</p>
+      <div class="settings-heading"><h2 id="settings-title" tabIndex={-1} ref={heading}>Display settings</h2><button type="button" class="settings-close" aria-label="Close settings" onClick={close}>×</button></div>
+      <p>Set up buttons and macros in Heimdall Setup → System buttons on your PC.</p>
       <form id="display-settings-form" ref={form} onSubmit={submit}>
         <h3 class="settings-section-title">Layout & appearance</h3>
         <label>Dashboard layout<select aria-label="Dashboard layout" value={draft.layout} onChange={e => setDraft({ ...draft, layout: validateLayout(e.currentTarget.value) })}>
@@ -128,6 +115,19 @@ export function Settings({ preferences, host, health, reconnect, save, close }: 
           <button class="control" type="submit">Save settings</button>
         </div>
       </form>
+      <details class="connection-health">
+        <summary>Connection health</summary>
+        <p role="status">{!health.network ? 'This display reports that its network is offline.' : !health.paired ? 'Pair this display using the code in Heimdall Companion → Connect tablet.' : !health.connected ? 'Waiting for the PC. Check Wi-Fi, whether the PC is awake and whether the Heimdall desktop account is logged in.' : 'Live connection to the PC.'}</p>
+        <dl>
+          <dt>Permission</dt><dd>{!health.paired ? 'Not paired' : health.control ? 'Read and control' : 'Read-only — Windows actions are disabled'}</dd>
+          <dt>Last update</dt><dd>{health.lastUpdate ? Math.max(0, Math.floor((Date.now() - health.lastUpdate) / 1000)) + ' seconds ago' : 'No live update received'}</dd>
+          <dt>Hardware feed</dt><dd>{health.sensors ? 'Recent readings received; individual sensors can be unsupported' : 'No recent readings — use Check providers below'}</dd>
+          <dt>Windows controls</dt><dd>{health.desktop ? 'Desktop helper responding' : 'Desktop helper unavailable or expired; keep the PC user logged in'}</dd>
+          <dt>Game capture</dt><dd>{health.game === 'live' ? 'Capturing' : health.game === 'inactive' ? 'Ready; no active game' : 'Unavailable — use Check providers below'}</dd>
+        </dl>
+        <button class="control" type="button" onClick={reconnect}>Reconnect now</button>
+        <p>Reconnect preserves pairing and appearance. An unreachable PC cannot reliably be distinguished from a sleeping PC or blocked network.</p>
+      </details>
       <button class="control diagnostics-button" type="button" onClick={async () => {
         setDiagnostics('Checking providers…');
         try {

@@ -36,3 +36,11 @@ The chart renderer keeps a persistent visible canvas, draws complete frames in a
 Transparent canvas-copy blending was replaced with complete opaque frame paints. The older Android 9 Fire also showed ghosted sibling controls from its hardware WebView rendering path. The Android client now defaults to software HUD drawing only on Amazon/amzn devices running API 28 or older. Other devices keep standard rendering. Long-press blank dashboard space, then choose Display compatibility to select Automatic, Compatibility or Standard. This setting stays on the device and does not clear pairing.
 
 Software drawing does not display the inline video correctly on this Fire. The updated frontend uses an optional, trusted-origin native splash handoff to restore hardware drawing during a splash and return to the selected renderer on dismissal. Both the clean HUD and visible video frames were checked on the actual tablet. No global Android graphics settings were changed.
+
+## Flat interface polish — December 2, 2026
+
+Related CPU/GPU/RAM and temperature/storage/FPS readings share instrument rows, with thin dividers rather than separate rounded cards. Flat opaque surfaces retain the selected palette and optional image perimeter. Labels and forms use the system sans-serif font; telemetry values retain tabular terminal numerals. Media controls include visible captions, section names use sentence case, and active controls have a restrained accent underline.
+
+Settings prioritizes appearance and identity, with connection health below the saved preferences. Inputs, pairing, appearance previews and clock typography follow the same quieter treatment. The expanded dashboard fits thick uploaded frames as well as the standard frame. Existing five-second chart cadence, opaque canvas paints, native Fire compatibility and video handoff remain unchanged.
+
+Validation covers both FPS states at 1280×800 and 1440×900, narrow phones, all frame styles including a 40-pixel uploaded frame, twelve-button macro decks, settings persistence, appearance import/export, clock, splash and chart behavior.

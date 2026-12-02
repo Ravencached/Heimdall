@@ -3,6 +3,7 @@ import { chromium } from '../src/Heimdall.Web/node_modules/playwright-core/index
 const browser = await chromium.launch({ executablePath: process.env.HEIMDALL_EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.addInitScript(() => { window.renderTransitions=[]; window.HeimdallAppearance={exportPack(){},splashPlayback(active){window.renderTransitions.push(active);}}; });
   await page.clock.install();
   await page.goto('http://127.0.0.1:5177');
   const splash = page.getByRole('button', { name: 'Skip Heimdall animation' });
@@ -14,6 +15,7 @@ try {
   await page.screenshot({ path: 'runtime/screenshots/release-splash.png' });
   await splash.click();
   await splash.waitFor({ state: 'detached' });
+  assert.deepEqual(await page.evaluate(()=>window.renderTransitions),[true,false],'Native renderer returns to its configured mode after the splash');
   await page.clock.fastForward(3601000);
   await splash.waitFor();
   await page.clock.runFor(8100);

@@ -30,3 +30,9 @@ The live deployment changes only the frontend webroot. A full previous webroot c
 The chart renderer keeps a persistent visible canvas, draws complete frames in an offscreen buffer and copies them in one operation. Data updates never clear or resize the visible surface; only actual layout/DPI changes resize it. Charts update once every five seconds with no scrolling animation; numerical stats continue at the normal telemetry rate. Stale/reset histories still clear immediately. SVG drop-shadow filters are removed. Missing/stale data still clears the trace, real sample gaps remain gaps and provider/process history resets do not blend old series into new ones. Hidden graphs/pages skip drawing.
 
 `tests/charts.mjs` samples rendered pixels on animation frames through rapid updates, verifies no blank live frames or canvas replacement/resizing, and checks zero readings, stale clearing and recovery. Ten live Ygg snapshots also showed live CPU/GPU/RAM readings and nonempty histories throughout the observation.
+
+## Legacy Fire graphics compatibility
+
+Transparent canvas-copy blending was replaced with complete opaque frame paints. The older Android 9 Fire also showed ghosted sibling controls from its hardware WebView rendering path. The Android client now defaults to software HUD drawing only on Amazon/amzn devices running API 28 or older. Other devices keep standard rendering. Long-press blank dashboard space, then choose Display compatibility to select Automatic, Compatibility or Standard. This setting stays on the device and does not clear pairing.
+
+Software drawing does not display the inline video correctly on this Fire. The updated frontend uses an optional, trusted-origin native splash handoff to restore hardware drawing during a splash and return to the selected renderer on dismissal. Both the clean HUD and visible video frames were checked on the actual tablet. No global Android graphics settings were changed.

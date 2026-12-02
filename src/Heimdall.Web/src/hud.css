@@ -128,8 +128,8 @@ h1, h2, p, dl, dd { margin: 0; }
 .primary-detail { display: flex; flex-direction: column; gap: 2px; padding: 3px 0 0 7px; color: var(--mint); min-width: 0; font-size: clamp(11px, 1.3vw, 17px); }
 .ellipsize { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .divider { padding: 0 5px; color: #679280; font-weight: 400; }
-.graph { color: #8bdc91; display: flex; min-width: 0; margin-top: auto; align-items: stretch; }
-.graph canvas { display: block; width: 100%; height: clamp(23px, 4vh, 43px); overflow: hidden; }
+.graph { color: #8bdc91; display: flex; min-width: 0; margin-top: auto; align-items: stretch; isolation: isolate; overflow: hidden; }
+.graph canvas { display: block; width: 100%; height: clamp(23px, 4vh, 43px); overflow: hidden; background: var(--theme-surface, #050e0b); }
 .temp-panel, .disk-panel, .fps { min-height: 120px; }
 .readings { display: grid; gap: 3px; color: var(--mint); font-size: clamp(11px, 1.25vw, 16px); padding: 3px 0; }
 .readings > div { display: grid; grid-template-columns: auto minmax(3px, 1fr) auto; align-items: baseline; gap: 7px; }

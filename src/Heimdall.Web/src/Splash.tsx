@@ -9,6 +9,7 @@ export function Splash({ dismiss }: { dismiss(): void }) {
   close.current = dismiss;
 
   useEffect(() => {
+    try { window.HeimdallAppearance?.splashPlayback?.(true); } catch { /* Older clients keep their current renderer. */ }
     const previous = document.activeElement;
     overlay.current?.focus({ preventScroll: true });
     const player = video.current;
@@ -31,6 +32,7 @@ export function Splash({ dismiss }: { dismiss(): void }) {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVisibility);
       player?.pause();
+      try { window.HeimdallAppearance?.splashPlayback?.(false); } catch { /* Compatibility remains optional. */ }
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);

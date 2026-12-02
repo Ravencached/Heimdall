@@ -1,0 +1,1 @@
+Development RC7: compatibility drawing for older Fire tablets with WebView ghosting. Automatic/Compatibility/Standard renderer selection. Trusted-origin splash renderer handoff preserves video playback. Charts use steady five-second opaque frame updates while numerical readings remain live.

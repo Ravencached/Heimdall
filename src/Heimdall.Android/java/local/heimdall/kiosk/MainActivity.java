@@ -45,6 +45,7 @@ public final class MainActivity extends Activity {
     private static final int EXPORT_PACK = 1208;
     private boolean choosingPack;
     private String pendingPack;
+    private boolean splashActive;
     private static final int SCAN_LINK = 1209, QR_IMAGE = 1210;
 
     @Override
@@ -74,6 +75,10 @@ public final class MainActivity extends Activity {
         help.setText("Setup, privacy & support");
         help.setOnClickListener(v -> showHelp());
         form.addView(help);
+        Button rendering = new Button(this);
+        rendering.setText("Display compatibility");
+        rendering.setOnClickListener(v -> configureRendering());
+        form.addView(rendering);
         final AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Connect Heimdall")
             .setMessage("Enter the workstation HTTPS address from Windows Setup. Install its CA certificate first. Long-press a blank dashboard area to change workstations.")
             .setView(form).setPositiveButton("Connect", null).setNeutralButton("Scan PC QR", (d,w) -> chooseLinkSource())
@@ -115,6 +120,8 @@ public final class MainActivity extends Activity {
         dashboard = origin.buildUpon().appendQueryParameter("display", "immersive").encodedFragment(fragment).build().toString();
 
         browser = new WebView(this);
+        splashActive = false;
+        applyRendering();
         browser.setBackgroundColor(BACKGROUND);
         browser.setOverScrollMode(View.OVER_SCROLL_NEVER);
         browser.setOnLongClickListener(view -> {
@@ -128,6 +135,15 @@ public final class MainActivity extends Activity {
         browser.getSettings().setAllowFileAccess(false);
         browser.getSettings().setAllowContentAccess(false);
         browser.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void splashPlayback(boolean active) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed() || browser == null || browser.getUrl() == null || origin == null) return;
+                    Uri current = Uri.parse(browser.getUrl());
+                    if (!"https".equals(current.getScheme()) || !origin.getHost().equalsIgnoreCase(current.getHost()) || port(current) != port(origin)) return;
+                    splashActive = active;
+                    applyRendering();
+                });
+            }
             @JavascriptInterface public void exportPack(String content) {
                 if (content == null || content.length() > 1100000) return;
                 try {
@@ -283,6 +299,25 @@ public final class MainActivity extends Activity {
     }
 
     private static int port(Uri uri) { return uri.getPort() == -1 ? 443 : uri.getPort(); }
+
+    private void applyRendering() {
+        String mode = getPreferences(MODE_PRIVATE).getString("renderMode", "auto");
+        boolean legacyFire = Build.VERSION.SDK_INT <= 28 && ("amzn".equalsIgnoreCase(Build.MANUFACTURER) || "amazon".equalsIgnoreCase(Build.MANUFACTURER));
+        boolean software = "software".equals(mode) || ("auto".equals(mode) && legacyFire);
+        if (browser != null) browser.setLayerType(software && !splashActive ? View.LAYER_TYPE_SOFTWARE : View.LAYER_TYPE_NONE, null);
+    }
+
+    private void configureRendering() {
+        String[] modes = {"auto", "software", "hardware"};
+        String saved = getPreferences(MODE_PRIVATE).getString("renderMode", "auto");
+        final int[] selected = {"software".equals(saved) ? 1 : "hardware".equals(saved) ? 2 : 0};
+        new AlertDialog.Builder(this).setTitle("Display compatibility")
+            .setSingleChoiceItems(new String[]{"Automatic — compatibility on older Fire tablets", "Compatibility — software drawing", "Standard — hardware acceleration"}, selected[0], (dialog, which) -> selected[0] = which)
+            .setPositiveButton("Apply", (dialog, which) -> {
+                getPreferences(MODE_PRIVATE).edit().putString("renderMode", modes[selected[0]]).apply();
+                applyRendering();
+            }).setNegativeButton("Cancel", null).show();
+    }
 
     @Override protected void onPause() {
         super.onPause();

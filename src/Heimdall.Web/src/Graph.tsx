@@ -12,9 +12,9 @@ export function Graph({ points, at, scale = 100, grid = false }: {
 
   useLayoutEffect(() => {
     const visible = canvas.current!;
-    const visibleContext = visible.getContext('2d');
+    const visibleContext = visible.getContext('2d', { alpha: false });
     const buffer = document.createElement('canvas');
-    const bufferContext = buffer.getContext('2d');
+    const bufferContext = buffer.getContext('2d', { alpha: false });
     if (!visibleContext || !bufferContext) return;
     const context: CanvasRenderingContext2D = visibleContext;
     const brush: CanvasRenderingContext2D = bufferContext;
@@ -33,8 +33,11 @@ export function Graph({ points, at, scale = 100, grid = false }: {
       const height = Math.max(1, Math.round(rect.height * ratio));
       // Resizing clears a canvas: only do it for an actual layout/DPI change.
       if (buffer.width !== width || buffer.height !== height) { buffer.width = width; buffer.height = height; }
-      brush.clearRect(0, 0, width, height);
       const style = getComputedStyle(visible);
+      // Opaque full-frame paints avoid transparent SRC_COPY artifacts on older
+      // Android WebView/GPU combinations, including ghosted sibling controls.
+      brush.fillStyle = style.backgroundColor;
+      brush.fillRect(0, 0, width, height);
       if (input.grid) {
         brush.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--theme-edge').trim() || '#2f5849';
         brush.lineWidth = Math.max(.5, ratio * .5);
@@ -61,11 +64,9 @@ export function Graph({ points, at, scale = 100, grid = false }: {
       brush.lineJoin = 'round';
       brush.stroke();
       if (visible.width !== width || visible.height !== height) { visible.width = width; visible.height = height; }
-      // One copy replaces the complete frame, including transparency. Never
-      // clear the visible chart between receiving data and drawing its trace.
-      context.globalCompositeOperation = 'copy';
+      // The complete opaque frame replaces the trace in one draw, without a
+      // visible clear or the WebView's problematic transparent copy blend.
       context.drawImage(buffer, 0, 0);
-      context.globalCompositeOperation = 'source-over';
       lastPaint = performance.now();
       previousLast = samples.length ? Date.parse(samples[samples.length - 1].at) : NaN;
       previousCount = samples.length;

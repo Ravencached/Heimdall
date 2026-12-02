@@ -13,3 +13,7 @@ December 1, 2026; version code 7 / 1.0.0-rc.6. Not submitted to Google Play.
 Unverified: actual API 36 runtime (cutouts, gesture/predictive back, keyboard/IME insets, camera and rotation), independent modern phone hardware, independent Windows host, Play pre-launch report and store review. No Play account registration, payments, legal attestations or tester opt-ins were performed. Native scanner camera decoding on physical modern phones remains a hands-on check.
 
 CI now builds and validates the Android bundle with an ephemeral CI-local signing key. CI does not publish that key or offer its APK as a production upgrade. Local release builds retain the existing private signing key; Play App Signing continuity must be configured before upload.
+
+## RC7 / version code 8 compatibility follow-up
+
+The development APK and AAB build, signature, binary-manifest and universal-APK checks pass. On the Android 9 Fire, software HUD drawing removed the observed ghosted meter/progress-bar artifacts. A temporary trusted-origin hardware handoff displays the supplied splash video, then returns to the configured HUD renderer. The client was updated in place with the existing key; production pairing, header, theme and timezone remained intact. Modern Android runtime checks remain unverified. The published RC6 F-Droid reference and its source pin are unchanged.

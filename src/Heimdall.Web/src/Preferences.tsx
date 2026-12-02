@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useModalIsolation } from './useModalIsolation';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ThemeDesigner, applyTheme, defaultTheme, validateTheme, type ThemeSettings } from './Theme';
 import { layouts, validateLayout, type Layout } from './Layouts';
 
@@ -55,15 +56,12 @@ export function Settings({ preferences, host, health, reconnect, save, close }: 
   const form = useRef<HTMLFormElement>(null);
   const previewBack = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  useModalIsolation(overlay);
   useLayoutEffect(() => { applyTheme(draft.theme); document.documentElement.dataset.layout = draft.layout; }, [draft.theme, draft.layout]);
   const persistedLayout = useRef(preferences.layout);
   useLayoutEffect(() => () => { applyTheme(persistedTheme.current); document.documentElement.dataset.layout = persistedLayout.current; }, []);
   useLayoutEffect(() => { if (preview) previewBack.current?.focus({ preventScroll: true }); else heading.current?.focus({ preventScroll: true }); }, [preview]);
-  useEffect(() => {
-    const previous = document.activeElement;
-    heading.current?.focus();
-    return () => { if (previous instanceof HTMLElement && previous.isConnected) previous.focus(); };
-  }, []);
   function submit(event: SubmitEvent) {
     event.preventDefault();
     try {
@@ -78,9 +76,9 @@ export function Settings({ preferences, host, health, reconnect, save, close }: 
       setError(failure instanceof DOMException && failure.name === 'QuotaExceededError' ? 'This display has insufficient storage. Try a smaller frame image or remove it.' : failure instanceof Error ? failure.message : 'Could not save these settings on this display.');
     }
   }
-  return <div class={'settings-overlay' + (preview ? ' appearance-preview' : '')} role="dialog" aria-modal="true" aria-labelledby={preview ? 'appearance-preview-title' : 'settings-title'}
+  return <div ref={overlay} tabIndex={-1} class={'settings-overlay' + (preview ? ' appearance-preview' : '')} role="dialog" aria-modal="true" aria-labelledby={preview ? 'appearance-preview-title' : 'settings-title'}
     onKeyDown={event => {
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape') { event.preventDefault(); if (preview) setPreview(false); else close(); }
       if (event.key !== 'Tab') return;
       const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('input, select, summary, button, a[href]')).filter(item => item.getClientRects().length > 0 && !item.hasAttribute('disabled'));
       const first = items[0], last = items[items.length - 1];

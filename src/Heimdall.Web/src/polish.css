@@ -176,3 +176,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [data-frame="runes"] .hud::before { border-image-slice: 11% 10%; }
 [data-frame="neon"] .hud::before { border-image-slice: 9%; }
 [data-frame="minimal"] .hud::before { border-image-slice: 6%; }
+/* Focus remains visible on older WebViews without :focus-visible support. */
+button:focus, input:focus, select:focus, summary:focus, a:focus { outline: 2px solid var(--teal); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+.settings-panel { scroll-padding-block: 88px 104px; }
+.settings-panel input, .settings-panel select, .settings-panel summary, .settings-panel button { scroll-margin-block: 88px 104px; }
+@media(forced-colors:active) {
+ .control, .hud-footer button, input, select { border: 1px solid ButtonText; }
+ .hud-icon { forced-color-adjust: none; background-color: ButtonText; }
+ button:focus, input:focus, select:focus, summary:focus, a:focus { outline-color: Highlight; }
+}
+@media(prefers-reduced-motion:reduce) { .clock-second { display: none; } }
+/* Settings must follow the palette too, including the light Daylight preset. */
+.settings-panel .theme-designer { color: var(--ink); }
+.settings-panel .theme-designer p, .theme-designer summary span, .border-presets small { color: var(--muted); }
+.settings-panel input, .settings-panel select, .pairing input,
+.settings-panel .theme-designer input:not([type="checkbox"]), .settings-panel .theme-designer select { background: var(--theme-bg, #06100f); color: var(--ink); border-color: var(--muted); }
+.settings-panel .theme-designer .control, .palette-choice, .frame-gallery button { background: var(--theme-raised, #11231b); color: var(--ink); border-color: var(--theme-edge, #57786c); }
+.settings-panel .theme-designer .contrast-warning, .settings-panel .theme-designer [role="alert"], .settings-panel [role="alert"] { color: var(--ink); font-weight: 600; }
+button, summary { -webkit-tap-highlight-color: transparent; }
+.theme-designer + .settings-section-title { border-top: 0; padding-top: 6px; margin-top: 6px; }

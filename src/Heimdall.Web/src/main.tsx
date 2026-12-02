@@ -1,3 +1,4 @@
+import { UnpairDialog } from './UnpairDialog';
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { applyTheme } from './Theme';
@@ -109,7 +110,7 @@ function GamePanel({ game, data, close }: { game?: Game; data?: Telemetry; close
 function Control({ label, icon, disabled, active, onClick }: {
   label: string; icon: IconName; disabled?: boolean; active?: boolean; onClick?(): void;
 }) {
-  return <button class={'control' + (active ? ' active' : '')} aria-label={label} title={label}
+  return <button class={'control' + (active ? ' active' : '')} aria-label={label} title={label} aria-pressed={active}
     disabled={disabled} onClick={onClick}><Icon name={icon} /><span class="media-label">{label === 'Play or pause' ? 'Play / pause' : label === 'Volume down' ? 'Quieter' : label === 'Volume up' ? 'Louder' : label}</span></button>;
 }
 
@@ -123,6 +124,9 @@ function App() {
   const [preferences, setPreferences] = useState<Preferences>(loadPreferences);
   useLayoutEffect(() => { applyTheme(preferences.theme); document.documentElement.dataset.layout = preferences.layout; }, [preferences.theme, preferences.layout]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [unpairOpen, setUnpairOpen] = useState(false);
+  const [unpairing, setUnpairing] = useState(false);
+  const [unpairError, setUnpairError] = useState('');
   const title = preferences.title || hud.title;
   const node = preferences.node || hud.node;
   useEffect(() => { document.title = title; }, [title]);
@@ -282,11 +286,18 @@ function App() {
   }
 
   async function unpair() {
-    const response = await fetch(base + '/session/revoke', { method: 'POST', headers: { 'X-Heimdall-CSRF': session?.csrf ?? '' } }).catch(() => null);
+    if (unpairing) return;
+    setUnpairing(true); setUnpairError('');
+    const abort = new AbortController();
+    const timeout = window.setTimeout(() => abort.abort(), 10000);
+    const response = await fetch(base + '/session/revoke', { method: 'POST', signal: abort.signal, headers: { 'X-Heimdall-CSRF': session?.csrf ?? '' } }).catch(() => null);
+    clearTimeout(timeout);
+    setUnpairing(false);
     if (response?.ok) {
+      setUnpairOpen(false);
       setSession(undefined);
       void refreshSession();
-    } else setActionMessage('Could not revoke this session');
+    } else setUnpairError('Could not unpair. Check the connection and try again.');
   }
 
   const connected = received > 0 && now - received < 5000;
@@ -328,20 +339,20 @@ function App() {
   }
 
   useEffect(() => {
-    if (!preferences.splash || settingsOpen || !session?.paired || !connected || splash || busy || macroRunning || game?.status === 'live'
+    if (!preferences.splash || settingsOpen || unpairOpen || !session?.paired || !connected || splash || busy || macroRunning || game?.status === 'live'
       || document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const shown = lastSplash.current;
     if (shown !== null && (now - shown < 60 * 60 * 1000 || now - lastInteraction.current < 60 * 1000)) return;
     lastSplash.current = now;
     setSplash(true);
-  }, [session?.paired, connected, splash, busy, macroRunning, game?.status, now, preferences.splash, settingsOpen]);
+  }, [session?.paired, connected, splash, busy, macroRunning, game?.status, now, preferences.splash, settingsOpen, unpairOpen]);
 
   function dismissSplash() {
     lastInteraction.current = Date.now();
     setSplash(false);
   }
 
-  const stable = !!session?.paired && !!data && !busy && !macroRunning && !settingsOpen && game?.status === 'inactive';
+  const stable = !!session?.paired && !!data && !busy && !macroRunning && !settingsOpen && !unpairOpen && game?.status === 'inactive';
   useEffect(() => {
     if (!session?.paired) {
       stableSince.current = null;
@@ -384,12 +395,12 @@ function App() {
         {link && <p class="link-offer">Scanned PC: {location.host}. Requested access: <strong>{link.scope === 'control' ? 'read and Windows controls' : 'read-only'}</strong>.
           {' '}{now >= link.expires ? 'QR expired. Generate another on the PC.' : 'Confirm below to link this display. Only scan a QR shown by your own PC.'}</p>}
         <label for="pair-code">Enter the pairing code generated on {node}.</label>
-        <input id="pair-code" value={code} onInput={event => { setCode(event.currentTarget.value); setLink(undefined); setLinkError(''); }} autoComplete="one-time-code"
-          inputMode="numeric" maxLength={10} pattern="[0-9]{10}" required />
+        <input id="pair-code" value={code} onInput={event => { setCode(event.currentTarget.value); setPairError(''); setLink(undefined); setLinkError(''); }} autoComplete="one-time-code"
+          inputMode="numeric" maxLength={10} pattern="[0-9]{10}" aria-describedby="pair-help pair-result" aria-invalid={pairError.startsWith('Invalid or expired') ? true : undefined} required />
         <button class="control" disabled={!!link && now >= link.expires}>Pair device</button>
       </form> : pairError ? <button class="control" onClick={refreshSession}>Retry connection</button> : <p>Connecting…</p>}
-      <p role="status">{pairError || linkError}</p>
-      <p>On Windows, open Heimdall Companion → Connect tablet → Pair. Codes are one-time and expire after ten minutes. Choose read-only for a display without Windows controls.</p>
+      <p id="pair-result" role="status">{pairError || linkError}</p>
+      <p id="pair-help">On Windows, open Heimdall Companion → Connect tablet → Pair. Codes are one-time and expire after ten minutes. Choose read-only for a display without Windows controls.</p>
     </section> : <>
       <div class="primary-grid">
         <Primary id="cpu" data={data} /><Primary id="gpu" data={data} /><Primary id="ram" data={data} />
@@ -450,10 +461,12 @@ function App() {
             {systemButtons.map(button => <button key={button.id} aria-label={button.label}
               class={'control' + (button.builtin === 'hdr' ? ' hdr' + (hdr === 'ON' ? ' active' : '') : '')}
               disabled={buttonDisabled(button)} title={button.label}
+              aria-pressed={button.builtin === 'hdr' && (hdr === 'ON' || hdr === 'OFF') ? hdr === 'ON' : undefined}
+              aria-describedby={button.builtin === 'hdr' ? 'button-state-' + button.id : undefined}
               style={button.color && /^#[0-9a-f]{6}$/i.test(button.color) ? { borderColor: button.color } : {}}
               onClick={() => button.builtin === 'clock' ? setClockMode('manual') : void act('button', button.id, button.label)}>
               <span><Icon name={button.icon as IconName} />{button.label}</span>
-              {button.builtin === 'hdr' && <b>{hdr}</b>}
+              {button.builtin === 'hdr' && <b id={'button-state-' + button.id}>{hdr}</b>}
             </button>)}
           </div>
           {!systemButtons.length && <p>No Overview quick actions assigned. Choose the Controls layout to see this profile's deck.</p>}
@@ -468,8 +481,9 @@ function App() {
     <footer class="hud-footer">
       <button onClick={() => setSettingsOpen(true)}><Icon name="settings" /> Settings</button>
       <div class="footer-status"><span class={connected ? 'online' : 'offline'}><b /> {node}</span>
-        {session?.csrf && <button onClick={() => void unpair()}>Unpair</button>}</div>
+        {session?.csrf && <button onClick={() => { setUnpairError(''); setUnpairOpen(true); }}>Unpair</button>}</div>
     </footer>
+    {unpairOpen && <UnpairDialog busy={unpairing} error={unpairError} cancel={() => setUnpairOpen(false)} confirm={() => void unpair()} />}
     {clockMode && <ClockScreen now={displayNow} node={node} timeZone={preferences.timeZone} online={connected} dismiss={dismissClock} />}
     {splash && <Splash dismiss={dismissSplash} />}
     {settingsOpen && <Settings preferences={preferences} host={hud}

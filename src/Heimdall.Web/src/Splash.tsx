@@ -1,16 +1,17 @@
+import { useModalIsolation } from './useModalIsolation';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './icons';
 
 export function Splash({ dismiss }: { dismiss(): void }) {
   const video = useRef<HTMLVideoElement>(null);
   const overlay = useRef<HTMLButtonElement>(null);
+  useModalIsolation(overlay);
   const [playing, setPlaying] = useState(false);
   const close = useRef(dismiss);
   close.current = dismiss;
 
   useEffect(() => {
     try { window.HeimdallAppearance?.splashPlayback?.(true); } catch { /* Older clients keep their current renderer. */ }
-    const previous = document.activeElement;
     overlay.current?.focus({ preventScroll: true });
     const player = video.current;
     const timeout = window.setTimeout(() => close.current(), import.meta.env.VITE_RELEASE_THEME === 'true' ? 8000 : 15000);
@@ -33,7 +34,6 @@ export function Splash({ dismiss }: { dismiss(): void }) {
       document.removeEventListener('visibilitychange', onVisibility);
       player?.pause();
       try { window.HeimdallAppearance?.splashPlayback?.(false); } catch { /* Compatibility remains optional. */ }
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
 

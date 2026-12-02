@@ -95,7 +95,9 @@ export function Graph({ points, at, scale = 100, grid = false }: {
   }, []);
   useLayoutEffect(() => { update.current?.(); }, [points, at, scale, grid]);
 
-  return <div class={grid ? 'graph frame-graph' : 'graph'} title="History updates every five seconds">
+  const values = (points ?? []).map(point => point.value).filter(Number.isFinite);
+  const summary = values.length ? `${grid ? 'Frame time' : 'Utilization'} history: ${values.length} samples, minimum ${Math.min(...values).toFixed(1)}, maximum ${Math.max(...values).toFixed(1)} ${grid ? 'milliseconds' : 'percent'}. Charts refresh every five seconds.` : 'History unavailable.';
+  return <div role="img" aria-label={summary} class={grid ? 'graph frame-graph' : 'graph'} title="History updates every five seconds">
     <canvas ref={canvas} aria-hidden="true" />
     {grid && <div class="axis"><span>{max} ms</span><span>{(max / 2).toFixed(0)} ms</span><span>0 ms</span></div>}
   </div>;

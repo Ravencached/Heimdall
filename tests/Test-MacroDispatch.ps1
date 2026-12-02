@@ -18,7 +18,12 @@ try{
  if((Call button test missing).status -ne 'failure'){throw 'Unknown profile accepted.'}
  $started=Call button test;if($started.reason -ne 'macro_started'){throw 'Macro not accepted.'}
  if((Call button test).reason -ne 'macro_already_running'){throw 'Concurrent macro accepted.'}
- $done=Wait-Finished;for($i=0;$i -lt 20 -and -not(Test-Path $marker);$i++){Start-Sleep -Milliseconds 100};if($done.status -ne 'completed' -or -not (Test-Path $marker)){throw ('Macro application step failed: '+($done|ConvertTo-Json -Compress))}
+ $done=Wait-Finished;if($done.status -ne 'completed'){throw ('Macro application step failed: '+($done|ConvertTo-Json -Compress))}
+ # Launch acceptance is separate from a cold .NET child finishing its write.
+ # The receiver atomically publishes this marker; do not parse a partial file.
+ $deadline=[DateTime]::UtcNow.AddSeconds(15)
+ while(-not(Test-Path -LiteralPath $marker) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 100}
+ if(-not(Test-Path -LiteralPath $marker)){throw 'Launched marker receiver did not publish its result within 15 seconds.'}
  if(@(Get-Content $marker -Raw|ConvertFrom-Json)[0] -ne 'literal $(not-a-command) & spaces'){throw 'Literal argument changed.'}
  Save-Deck @(@{kind='delay';value=2000},@{kind='application';executable=$receiver;arguments=@('--marker',$absent)})
  $started=Call button test;$id=$started.state.macro.id;if((Call macro $id).status -ne 'success'){throw 'Cancel rejected.'}

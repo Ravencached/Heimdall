@@ -1,6 +1,10 @@
 using System.Text.Json;
 using System.Runtime.InteropServices;
-if (args.Length >= 2 && args[0] == "--marker") { File.WriteAllText(args[1], JsonSerializer.Serialize(args.Skip(2))); return; }
+if (args.Length >= 2 && args[0] == "--marker") {
+    File.WriteAllText(args[1] + ".tmp", JsonSerializer.Serialize(args.Skip(2)));
+    File.Move(args[1] + ".tmp", args[1], true);
+    return;
+}
 void Require(bool value, string message) { if (!value) throw new Exception(message); }
 foreach (string shortcut in new[] { "Ctrl+Shift+M", "Win+Alt+B", "F13", "Ctrl+PageDown", "Alt+F4" })
     Require(ShortcutKeys.Parse(shortcut) is not null, "Valid shortcut rejected: " + shortcut);

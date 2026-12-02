@@ -164,3 +164,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
  .expanded .control-grid { min-height: 144px; }
  .expanded .game-columns .readings { font-size: 11px; line-height: 1.2; }
 }
+@media(min-width:701px) and (max-height:650px) {
+ .hud:not(.expanded) { zoom: .95; height: calc(100vh / .95); }
+ .hud:not(.expanded) .control, .hud:not(.expanded) .hud-footer,
+ .hud:not(.expanded) .hud-footer button, .hud:not(.expanded) .fullscreen { min-height: 47px; }
+ .hud:not(.expanded) .fullscreen { min-width: 47px; }
+}

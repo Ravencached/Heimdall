@@ -52,3 +52,7 @@ The actual Fire exposes a 962×602 CSS viewport at its Android display density. 
 Border thickness now applies to every visible frame style, including the built-in artwork, instead of only uploaded images. New displays start at 28px; existing saved widths remain intact. The designer offers Subtle (16px), Balanced (28px) and Bold (40px) presets, a 6–40px slider with a visible value and a direct full-dashboard preview. Image slicing remains a separate uploaded-image adjustment. Choosing no border hides the irrelevant sizing controls. Save, Cancel and appearance-pack behavior are unchanged.
 
 The dashboard reserves room inside the selected border, and compact expanded layouts accommodate the maximum thickness. Layout checks include 962×602 and all frame styles at 40px. The live tablet uses 32px with its existing palette and frame.
+
+## Frame-to-content spacing
+
+The content inset now follows the selected border thickness plus a 3px inner clearance. It no longer takes the larger of the old viewport-based margin and the border inset. Built-in raster frame slices now follow their painted edges (metal 10%, runes 11% vertically / 10% horizontally, neon 9%, minimal 6%), removing transparent gutters inside the nine-slice region. Uploaded images retain their user-selected edge slice. Both FPS states, the Fire CSS viewport, all built-in styles, custom images and macro layouts are checked for fit.

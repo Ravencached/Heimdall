@@ -136,7 +136,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 /* A single thickness setting applies to supplied and uploaded border artwork. */
 :root { --theme-frame-width: 28px; }
-[data-frame]:not([data-frame="none"]) .hud { padding-inline: max(var(--frame-x), calc(var(--theme-frame-width) + 8px)); padding-block: max(var(--frame-y), calc(var(--theme-frame-width) + 8px)); }
+[data-frame]:not([data-frame="none"]) .hud { padding: calc(var(--theme-frame-width) + 3px); }
 [data-frame]:not([data-frame="none"]) .hud::before { border-width: var(--theme-frame-width); }
 .border-sizing { padding-block: 12px; border-block: 1px solid var(--theme-edge, #355346); }
 .border-sizing label { display: grid; grid-template-columns: 1fr auto; align-items: center; }
@@ -170,3 +170,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
  .hud:not(.expanded) .hud-footer button, .hud:not(.expanded) .fullscreen { min-height: 47px; }
  .hud:not(.expanded) .fullscreen { min-width: 47px; }
 }
+
+/* Match nine-slice cuts to the painted edges, rather than transparent inset. */
+[data-frame="metal"] .hud::before { border-image-slice: 10%; }
+[data-frame="runes"] .hud::before { border-image-slice: 11% 10%; }
+[data-frame="neon"] .hud::before { border-image-slice: 9%; }
+[data-frame="minimal"] .hud::before { border-image-slice: 6%; }

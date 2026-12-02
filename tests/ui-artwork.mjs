@@ -4,7 +4,7 @@ import {chromium} from '../src/Heimdall.Web/node_modules/playwright-core/index.m
 const browser=await chromium.launch({executablePath:process.env.HEIMDALL_EDGE||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
 await mkdir('runtime/screenshots/ux',{recursive:true});
 try {
- for(const [width,height] of [[1280,800],[1440,900],[390,844],[360,800]]) {
+ for(const [width,height] of [[1280,800],[1440,900],[962,602],[390,844],[360,800]]) {
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
   const errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().includes('/ui/')&&!r.ok())failed.push(r.url());});
   await page.goto('http://127.0.0.1:5177');await page.getByText('ONLINE',{exact:true}).waitFor();

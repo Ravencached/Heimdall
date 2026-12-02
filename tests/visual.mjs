@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 });
 await mkdir('runtime/screenshots', { recursive: true });
 try {
-  for (const [width, height] of [[1280, 800], [1440, 900], [390, 844]]) {
+  for (const [width, height] of [[1280, 800], [1440, 900], [962, 602], [390, 844]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error));
@@ -31,7 +31,7 @@ try {
       assert.ok(sizes.smallestTarget >= 44, `Small touch target at ${width} × ${height}: ${sizes.smallestTarget}`);
       await page.screenshot({ path: `runtime/screenshots/${width}x${height}-${view}.png`, fullPage: true });
       assert.deepEqual(sizes.clippedPanels, [], `Clipped panel at ${width} × ${height} in ${view}`);
-      if (width >= 1000) assert.ok(sizes.scrollHeight <= height, `Vertical overflow at ${width} × ${height} in ${view}: ${sizes.scrollHeight}`);
+      if (width >= 1000 || (width >= 701 && view === 'expanded')) assert.ok(sizes.scrollHeight <= height, `Vertical overflow at ${width} × ${height} in ${view}: ${sizes.scrollHeight}`);
     }
     if (width === 1280) {
       const context = page.context();
@@ -51,4 +51,4 @@ try {
 } finally {
   await browser.close();
 }
-console.log('Live Overview checked in Edge at all three sizes, in both FPS states, with disconnect and recovery.');
+console.log('Live Overview checked in Edge at all four sizes, in both FPS states, with disconnect and recovery.');

@@ -44,3 +44,5 @@ Related CPU/GPU/RAM and temperature/storage/FPS readings share instrument rows, 
 Settings prioritizes appearance and identity, with connection health below the saved preferences. Inputs, pairing, appearance previews and clock typography follow the same quieter treatment. The expanded dashboard fits thick uploaded frames as well as the standard frame. Existing five-second chart cadence, opaque canvas paints, native Fire compatibility and video handoff remain unchanged.
 
 Validation covers both FPS states at 1280×800 and 1440×900, narrow phones, all frame styles including a 40-pixel uploaded frame, twelve-button macro decks, settings persistence, appearance import/export, clock, splash and chart behavior.
+
+The actual Fire exposes a 962×602 CSS viewport at its Android display density. Expanded mode uses a dedicated compact fit at this height, reserves the primary row content height and keeps scaled primary targets at least 44 CSS pixels. Regression checks now include this viewport; the real tablet was also reviewed in both FPS states.

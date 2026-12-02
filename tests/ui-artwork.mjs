@@ -15,6 +15,8 @@ try {
    if(expanded)await page.getByRole('button',{name:/FPS/}).click();
    const footer=await page.getByRole('button',{name:'Settings',exact:true}).boundingBox();
    assert.ok(footer.height>=44&&footer.width>=44,`Footer touch target ${width}/${expanded}: ${JSON.stringify(footer)}`);
+   const targets=await page.locator('.game-heading, .fullscreen, .profile-picker select').evaluateAll(items=>items.map(item=>{const r=item.getBoundingClientRect();return {name:item.className,width:r.width,height:r.height};}));
+   assert.ok(targets.every(t=>t.width>=44&&t.height>=44),`Compact targets ${width}/${expanded}: ${JSON.stringify(targets)}`);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow ${width}/${expanded}`);
   }
   await page.getByRole('button',{name:'CLOCK MODE',exact:true}).click();

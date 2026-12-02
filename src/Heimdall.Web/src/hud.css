@@ -504,6 +504,10 @@ button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visib
 
 .expanded .hud-footer { min-height: 50px; }
 .expanded .hud-footer button, .expanded .settings-close { min-height: 50px; }
+.settings-checkbox { min-height: 44px; }
+.game-heading { min-height: 44px; }
+.expanded .game-heading, .expanded .fullscreen, .expanded .profile-picker select, .expanded .settings-panel select, .expanded .settings-panel input:not([type="checkbox"]), .expanded .settings-checkbox { min-height: 50px; }
+.expanded .fullscreen, .expanded .settings-close { min-width: 50px; }
 @media(min-width:701px) and (min-height:600px) {
  .expanded .primary-grid { flex: .7; }
  .expanded .control-grid { flex: .5; min-height: 120px; }

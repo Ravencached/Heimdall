@@ -110,7 +110,7 @@ function Control({ label, icon, disabled, active, onClick }: {
   label: string; icon: IconName; disabled?: boolean; active?: boolean; onClick?(): void;
 }) {
   return <button class={'control' + (active ? ' active' : '')} aria-label={label} title={label}
-    disabled={disabled} onClick={onClick}><Icon name={icon} /><span class="media-label">{label === 'Play or pause' ? 'Play / pause' : label}</span></button>;
+    disabled={disabled} onClick={onClick}><Icon name={icon} /><span class="media-label">{label === 'Play or pause' ? 'Play / pause' : label === 'Volume down' ? 'Quieter' : label === 'Volume up' ? 'Louder' : label}</span></button>;
 }
 
 function App() {

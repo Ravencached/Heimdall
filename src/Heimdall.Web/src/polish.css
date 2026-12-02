@@ -120,3 +120,7 @@ button, input, select, summary { font-family: var(--ui-font); }
  .expanded .media-buttons .control .hud-icon { width: 32px; height: 32px; }
 }
 .appearance-preview-toolbar, .appearance-preview-toolbar button { border-radius: 2px; box-shadow: none; font-family: var(--ui-font); }
+.disk-panel { font-size: 14px; line-height: 1.25; }
+.volume { margin-top: 4px; }
+.volume-title strong { font-size: 1em; }
+.volume small { line-height: 1.25; }
